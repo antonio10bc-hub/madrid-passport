@@ -10,19 +10,19 @@ const DEMO = ['puerta-sol', 'plaza-mayor', 'san-miguel', 'san-gines', 'gran-via'
   'sabatini', 'teatro-real', 'cava-baja', 'rastro', 'reina-sofia', 'santa-ana', 'thyssen', 'caixaforum', 'cibeles', 'cristal', 'estanque',
   'prado', 'botanico', 'atocha', 'colon', 'plaza-chueca', 'dos-mayo', 'sorolla', 'debod'];
 const visits = {};
-DEMO.forEach((id, i) => { visits[id] = { lvl: i % 3 === 0 ? 1 : 2, t: now - i * 1.3 * DAY }; });
+DEMO.forEach((id, i) => { visits[id] = { lvl: i % 3 === 1 ? 1 : 2, t: now - i * 1.3 * DAY }; });
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const b = await chromium.launch();
-  const ctx = async (seed, consent = 'denied') => {
+  const ctx = async (seed, consent = 'denied', track = false) => {
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: 'es-ES',
       geolocation: SOL, permissions: ['geolocation'], serviceWorkers: 'block' });
-    await c.addInitScript(([seed, v, consent]) => {
+    await c.addInitScript(([seed, v, consent, track]) => {
       if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
-      localStorage.setItem('mp.noTrack', '1');
+      if (!track) localStorage.setItem('mp.noTrack', '1');
       if (consent) localStorage.setItem('mp.consent', consent);
       if (seed) { localStorage.setItem('mp.onboarded', '1'); localStorage.setItem('mp.visits.v1', JSON.stringify(v)); }
-    }, [seed, visits, consent]);
+    }, [seed, visits, consent, track]);
     return c;
   };
   const shot = async (p, name, wait = 2500) => { await p.waitForTimeout(wait); await p.screenshot({ path: `${OUT}/${name}.png` }); console.log('ok', name); };
@@ -33,17 +33,21 @@ DEMO.forEach((id, i) => { visits[id] = { lvl: i % 3 === 0 ? 1 : 2, t: now - i * 
     const c = await ctx(false, 'denied'); const p = await c.newPage();
     await p.goto(BASE + '?notrack', { waitUntil: 'networkidle' }); await shot(p, '01-onboarding-1', 3000);
     for (let i = 1; i <= 4; i++) { await p.locator('#ob-next').click(); await shot(p, `01-onboarding-${i + 1}`, 900); }
+    for (const q of ['prado', 'cason', 'salon-reinos']) await p.locator(`[data-q="${q}"]`).click();
+    await shot(p, '01-onboarding-6', 800); await p.locator('#ob-next').click(); await shot(p, '01-onboarding-7', 2500);
     await c.close();
   });
   // Consentimiento con Maya
   await safe('consent', async () => {
-    const c = await ctx(true, null); const p = await c.newPage();
-    await p.goto(BASE + '?notrack', { waitUntil: 'networkidle' }); await shot(p, '02-consent', 6000); await c.close();
+    const c = await ctx(true, null, true); const p = await c.newPage();
+    await c.route(/posthog|\/ingest/, (r) => r.abort());   // sin aceptar no se envía nada; por si acaso, bloqueado
+    await p.goto(BASE, { waitUntil: 'networkidle' }); await shot(p, '02-consent', 9000); await c.close();
   });
   // Viajero con progreso
   const c = await ctx(true); const p = await c.newPage();
   await safe('home', async () => { await p.goto(BASE + '?notrack', { waitUntil: 'networkidle' }); await shot(p, '03-home', 7000);
     await p.evaluate(() => document.querySelector('.sheet')?.scrollTo?.(0, 400)); });
+  await safe('share', async () => { await p.locator('#share').click(); await shot(p, '12-compartir', 3000); });
   await safe('distrito', async () => { await p.goto(BASE + '?notrack&d=centro', { waitUntil: 'networkidle' }); await shot(p, '04-distrito-centro', 6000); });
   await safe('distrito2', async () => { await p.goto(BASE + '?notrack&d=usera', { waitUntil: 'networkidle' }); await shot(p, '05-distrito-usera', 6000); });
   await safe('ficha', async () => { await p.goto(BASE + '?notrack&p=prado', { waitUntil: 'networkidle' }); await shot(p, '06-ficha-prado', 7000); });
