@@ -1,17 +1,18 @@
-// Imagen para compartir: todo Madrid (mapa de calor por distrito) o un distrito (barrios pisados), post (1080×1350) o historia (1080×1920).
+// Imagen para compartir: toda la ciudad (mapa de calor por distrito) o un distrito (barrios pisados), post (1080×1350) o historia (1080×1920).
 // L = textos traducidos { title, visited, gps, pending, districts, barrios, level, pts }. level = { n, name, pts } del usuario.
 window.MPShare = (() => {
   // Identidad «Maya»: crema con cuadrícula, Fredoka (títulos y cifras) + DM Sans, coral y granate
-  const RED = '#D6202C', CORAL = '#F25C4E', WINE = '#8C1D26', GOLD = '#E9A21B', INK = '#141414', MUTED = '#8A7A70', CREAM = '#FFF5EC';
+  const RED = window.MP_CITY?.theme?.accent || '#D6202C', CORAL = '#F25C4E', WINE = '#8C1D26', GOLD = '#E9A21B', INK = '#141414', MUTED = '#8A7A70', CREAM = '#FFF5EC';
+  const RGB = [1, 3, 5].map((i) => parseInt(RED.slice(i, i + 2), 16)).join(',');
   const FONT = '"DM Sans", -apple-system, system-ui, sans-serif', DISPLAY = '"Fredoka", "DM Sans", system-ui, sans-serif';
   const svgImg = (svg) => new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" ')); });
   const polys = (g) => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates);
   let barriosCache;
 
-  const L0 = { title: 'Mi Madrid', visited: 'visitados', gps: 'confirmados GPS', pending: 'pendientes', districts: 'distritos completos', barrios: 'barrios', level: 'Nivel', pts: 'pts' };
+  const L0 = { title: `Mi ${window.MP_CITY?.name || ''}`, visited: 'visitados', gps: 'confirmados GPS', pending: 'pendientes', districts: 'distritos completos', barrios: 'barrios', level: 'Nivel', pts: 'pts' };
   async function render({ districts, places, barrios = [], lvl, blvl = () => 0, district = null, format = 'post', L = L0, level = null }) {
     const W = 1080, H = format === 'story' ? 1920 : 1350;
-    barriosCache ||= await fetch('data/barrios.geojson').then((r) => r.json()).catch(() => null);
+    barriosCache ||= await fetch(MP_CITY.files.barrios).then((r) => r.json()).catch(() => null);
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const x = c.getContext('2d');
     await Promise.all(['600 30px Fredoka', '700 72px Fredoka', '500 26px "DM Sans"'].map((f) => document.fonts?.load(f).catch(() => {})));
@@ -37,14 +38,14 @@ window.MPShare = (() => {
     scope.forEach((d) => {
       const r = d.places.length ? d.places.filter((p) => lvl(p.id) > 0).length / d.places.length : 0;
       path(d.feature.geometry);
-      x.fillStyle = `rgba(214,32,44,${r ? 0.14 + 0.48 * r : 0.05})`; x.fill('evenodd');   // misma escala que el mapa de calor de la app
+      x.fillStyle = `rgba(${RGB},${r ? 0.14 + 0.48 * r : 0.05})`; x.fill('evenodd');   // misma escala que el mapa de calor de la app
     });
     // Barrios pisados (en todo Madrid o en el distrito): rojo visitado, dorado GPS
     barrios.filter((bb) => (!district || bb.district === district) && blvl(bb) > 0).forEach((bb) => {
-      path(bb.feature.geometry); x.fillStyle = blvl(bb) === 2 ? 'rgba(201,162,39,.22)' : 'rgba(214,32,44,.16)'; x.fill('evenodd');
+      path(bb.feature.geometry); x.fillStyle = blvl(bb) === 2 ? 'rgba(201,162,39,.22)' : `rgba(${RGB},.16)`; x.fill('evenodd');
     });
     if (barriosCache) {
-      x.strokeStyle = 'rgba(214,32,44,.22)'; x.lineWidth = district ? 2 : 1;
+      x.strokeStyle = `rgba(${RGB},.22)`; x.lineWidth = district ? 2 : 1;
       if (district) x.setLineDash([8, 8]);
       barriosCache.features.filter((f) => !district || f.properties.district === district.id).forEach((f) => { path(f.geometry); x.stroke(); });
       x.setLineDash([]);
