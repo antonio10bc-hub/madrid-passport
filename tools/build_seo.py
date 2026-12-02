@@ -112,7 +112,7 @@ def page(lg, path, alt, title, desc, body, ld, img=None):
 <meta property="og:url" content="{url}"><meta property="og:image" content="{e(img or SITE + '/icons/og.png')}"><meta property="og:locale" content="{T['locale']}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F0F12" media="(prefers-color-scheme: dark)">
-<link rel="icon" type="image/svg+xml" href="/icons/icon.svg"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png"><link rel="icon" type="image/png" sizes="96x96" href="/icons/favicon-96.png"><link rel="icon" type="image/svg+xml" href="/icons/icon.svg"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <script>try{{if(localStorage.getItem('mp.onboarded')||localStorage.getItem('mp.visits.v1'))document.documentElement.classList.add('mp-user')}}catch(e){{}}</script>
 <style>{CSS}</style>
 {lds}
