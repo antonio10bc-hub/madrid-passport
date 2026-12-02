@@ -7,7 +7,8 @@ from datetime import date
 
 CITY = json.load(open('tools/city.json'))
 SITE, APP, CNAME = CITY['site'], CITY['app'], CITY['name']
-RED = '#D6202C'
+RED = CITY['theme']['accent']
+RED_RGB = ','.join(str(int(RED[i:i + 2], 16)) for i in (1, 3, 5))
 TYPES = {'Plaza': ('Plaza', 'Plazas', 'Square', 'Squares'), 'Calle': ('Calle', 'Calles', 'Street', 'Streets'), 'Barrio': ('Zona', 'Zonas', 'Area', 'Areas'),
          'Parque': ('Parque', 'Parques', 'Park', 'Parks'), 'Gastronomía': ('Gastronomía', 'Gastronomía', 'Food & drink', 'Food & drink'), 'Mercado': ('Mercado', 'Mercados', 'Market', 'Markets'),
          'Museo': ('Museo', 'Museos', 'Museum', 'Museums'), 'Monumento': ('Monumento', 'Monumentos', 'Monument', 'Monuments'), 'Iglesia': ('Iglesia', 'Iglesias', 'Church', 'Churches'),
@@ -44,7 +45,7 @@ BYID = {p['id']: p for p in places}
 dists = {f['properties']['id']: f['properties']['name'] for f in json.load(open('data/distritos.geojson'))['features']}
 def slug(s): return re.sub(r'[^a-z0-9]+', '-', unicodedata.normalize('NFD', s).encode('ascii', 'ignore').decode().lower()).strip('-')
 barrios = {slug(f"{f['properties']['district']}-{f['properties']['name']}"): f['properties']['name'] for f in json.load(open('data/barrios.geojson'))['features']}
-metro = json.load(open('data/metro.json'))
+metro = json.load(open(CITY['files']['metro'])) if CITY['files'].get('metro') and os.path.exists(CITY['files']['metro']) else []
 children = {}
 for p in places:
     if p.get('parent') in BYID: children.setdefault(p['parent'], []).append(p)
@@ -60,11 +61,11 @@ def short(t, n=155):
     return t if len(t) <= n else t[:n].rsplit(' ', 1)[0].rstrip(',;:') + '…'
 def thumb(u, w): return u.replace('/960px-', f'/{w}px-') if u and '/960px-' in u else u
 def tname(ty, lg, plural=False): t = TYPES.get(ty, (ty,) * 4); return t[(2 if lg == 'en' else 0) + plural]
-# Nombre en inglés: el título de la Wikipedia inglesa sin «(Madrid)»; si no hay, el nombre original
+# Nombre en inglés: el título de la Wikipedia inglesa sin «(Ciudad)» (tools/city.json → wiki.strip_en); si no hay, el nombre original
 def name(p, lg):
     if lg == 'en':
         t = wiki.get(p['id'], {}).get('title_en')
-        if t: return re.sub(r'\s*\((Madrid|Spain)\)$', '', t)
+        if t: return re.sub(CITY['wiki']['strip_en'], '', t)
     return p['name']
 def desc_of(p, lg):
     if lg == 'en':
@@ -87,7 +88,7 @@ h1{{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:4px 0 6px}}h2{{
 figure{{margin:0 -16px 6px}}figure img{{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;background:var(--bg2)}}figcaption{{padding:4px 16px;font-size:11px;color:var(--muted)}}
 .desc{{font-size:16.5px}}.src{{font-size:12px;color:var(--muted)}}
 .facts{{display:grid;gap:8px;margin:16px 0;padding:14px;border-radius:16px;background:var(--bg2);font-size:15px}}.facts div{{display:flex;gap:8px}}.facts span{{color:var(--muted);min-width:110px}}
-.cta{{margin:22px 0;padding:18px;border-radius:18px;background:rgba(214,32,44,.07);text-align:center}}.cta p{{margin:0 0 12px;font-weight:600}}
+.cta{{margin:22px 0;padding:18px;border-radius:18px;background:rgba({RED_RGB},.07);text-align:center}}.cta p{{margin:0 0 12px;font-weight:600}}
 ul.list{{list-style:none;margin:0;padding:0}}ul.list li{{border-bottom:1px solid var(--line)}}ul.list a{{display:flex;justify-content:space-between;gap:12px;padding:11px 0;text-decoration:none}}
 ul.list small{{color:var(--muted);white-space:nowrap}}.cols{{columns:2;column-gap:24px}}.cols li{{break-inside:avoid}}
 .mp-user .cta,.mp-user header .btn{{display:none}}
@@ -164,8 +165,8 @@ for lg, T in L.items():
         meta = short(dsc) or T['p_desc'].format(name=nm, type=ty.lower(), where=where, city=CNAME)
         nav, ld_crumbs = crumbs(lg, (CNAME, f'/{T["index"]}/'), (dname, f'/{T["district"]}/{d_id}/' if d_id else None), (nm, None))
         near = sorted((x for x in places if x['id'] != p['id']), key=lambda x: dist(p['coords'], x['coords']))[:6]
-        st = min(metro, key=lambda s: dist(p['coords'], (s[1], s[2])))
-        std = dist(p['coords'], (st[1], st[2]))
+        st = min(metro, key=lambda s: dist(p['coords'], (s[1], s[2]))) if metro else None
+        std = dist(p['coords'], (st[1], st[2])) if st else math.inf
         par, kids = BYID.get(p.get('parent')), children.get(p['id'], [])
         img = p.get('img')
         orig = f' · <i>{e(p["name"])}</i>' if nm != p['name'] else ''
@@ -187,7 +188,7 @@ for lg, T in L.items():
 {link_list(lg, near, p['coords'])}"""
         ld = {'@context': 'https://schema.org', '@type': 'TouristAttraction', 'name': nm, 'url': f"{SITE}/{T['place']}/{p['id']}/", 'inLanguage': lg,
               'geo': {'@type': 'GeoCoordinates', 'latitude': p['coords'][0], 'longitude': p['coords'][1]},
-              'address': {'@type': 'PostalAddress', 'addressLocality': CNAME, 'addressRegion': dname, 'addressCountry': 'ES'}, 'touristType': ty}
+              'address': {'@type': 'PostalAddress', 'addressLocality': CNAME, 'addressRegion': dname, 'addressCountry': CITY.get('country', 'ES')}, 'touristType': ty}
         if nm != p['name']: ld['alternateName'] = p['name']
         if dsc: ld['description'] = short(dsc, 300)
         if img: ld['image'] = img

@@ -4,7 +4,8 @@ Incremental: solo pide los lugares que faltan en wiki.json (--all = todos). Aña
 para mostrar la descripción en inglés. Si un título no existe se busca el mejor resultado (revisar 'title')."""
 import csv, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 
-UA = 'MadridPassportBot/0.2 (https://www.madridpassport.com; build script de datos)'
+CITY = json.load(open('tools/city.json'))
+UA = f"{CITY['app'].replace(' ', '')}Bot/0.2 ({CITY['site']}; build script de datos)"
 allrows = list(csv.DictReader(open('tools/places.tsv'), delimiter='\t'))
 prev = json.load(open('tools/wiki.json')) if os.path.exists('tools/wiki.json') and '--all' not in sys.argv else {}
 rows = [r for r in allrows if r['id'] not in prev and r['wiki']]   # sin título de Wikipedia: coords en tools/coords.json
@@ -44,7 +45,7 @@ for i in range(0, len(titles), 50):
     time.sleep(3)
 for r in rows:
     if not exists.get(r['title']):
-        d = get(WP, {'action': 'query', 'list': 'search', 'srsearch': r['name'] + ' Madrid', 'srlimit': 1})
+        d = get(WP, {'action': 'query', 'list': 'search', 'srsearch': r['name'] + CITY['wiki']['search_suffix'], 'srlimit': 1})
         if 'query' not in d: print('búsqueda fallida', r['id'], d.get('error')); time.sleep(10)
         s = d.get('query', {}).get('search', [])
         r['title'] = s[0]['title'] if s else None

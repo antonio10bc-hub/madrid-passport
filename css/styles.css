@@ -1,7 +1,5 @@
 /* ---------- Tokens (claro / oscuro) ---------- */
 :root {
-  --red: #D6202C;
-  --red-a: 214,32,44;
   --gold: #C9A227;
   --geo: #0E9F94; --geo-a: 14,159,148;   /* ubicación (botón GPS, tu punto, radar): turquesa, complementario del rojo */
   --ink: #111114;
@@ -34,7 +32,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --red: #E8323E; --red-a: 232,50,62; --gold: #D9B23A;
+    --gold: #D9B23A;
     --ink: #F2F2F5; --muted: #8E8E98; --line: #26262D;
     --bg: #0F0F12; --bg-a: 15,15,18; --bg-2: #1B1B21;
     --chev: #4A4A55; --handle: #3A3A44;
@@ -835,7 +833,7 @@ button, a, input, .place, .row, .pitem { touch-action: manipulation; }
 @font-face { font-family: 'Fredoka'; src: url(../fonts/fredoka.woff2) format('woff2'); font-weight: 500 700; font-display: swap; }
 @font-face { font-family: 'DM Sans'; src: url(../fonts/dm-sans.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
 :root {
-  --red: #D6202C; --red-a: 214,32,44;
+  --red: #D6202C; --red-a: 214,32,44; /* city:accent (tools/build_city.py) */
   --coral: #F25C4E; --coral-a: 242,92,78; --rose: #F59AA0; --peach: #FF8F6B; --wine: #8C1D26; --gold: #E9A21B;
   --ink: #141414; --muted: #8A7A70; --line: #F1E2D8;
   --bg: #FFF5EC; --bg-a: 255,245,236; --bg-2: #FFFFFF; --peel: #FFE1D6;
@@ -848,7 +846,7 @@ button, a, input, .place, .row, .pitem { touch-action: manipulation; }
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --red: #F0505A; --red-a: 240,80,90; --coral: #F2685B; --coral-a: 242,104,91; --rose: #D9808A; --peach: #F08C69; --wine: #6E1820; --gold: #E9A21B;
+    --red: #F0505A; --red-a: 240,80,90; /* city:accent_dark */ --coral: #F2685B; --coral-a: 242,104,91; --rose: #D9808A; --peach: #F08C69; --wine: #6E1820; --gold: #E9A21B;
     --ink: #FBEFEA; --muted: #B39C94; --line: #3A2A2D;
     --bg: #1A1214; --bg-a: 26,18,20; --bg-2: #2A1D20; --peel: #3A2427;
     --chev: #6B5651; --handle: #4A3539; --grid: rgba(255,225,214,.04);

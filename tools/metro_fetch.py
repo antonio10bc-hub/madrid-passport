@@ -1,9 +1,15 @@
-"""Estaciones de Metro de Madrid (nombre, coordenadas y líneas) desde la Wikipedia en español.
+"""Estaciones de metro de la ciudad (nombre, coordenadas y líneas) desde la Wikipedia en español.
 Líneas: de las categorías de cada estación. Salida: data/metro.json
-[[nombre, lat, lng, "1 2"], …]. Uso: python3 tools/metro_fetch.py"""
+[[nombre, lat, lng, "1 2"], …]. Uso: python3 tools/metro_fetch.py
+Búsqueda y patrones en tools/city.json → metro (null = la ciudad no tiene metro: escribe []).
 import json, re, time, urllib.error, urllib.parse, urllib.request
 
-UA = 'MadridPassportBot/0.2 (https://www.madridpassport.com; build script de datos)'
+CITY = json.load(open('tools/city.json'))
+UA = f"{CITY['app'].replace(' ', '')}Bot/0.2 ({CITY['site']}; build script de datos)"
+M = CITY.get('metro')
+OUT = CITY['files'].get('metro') or 'data/metro.json'
+if not M:
+    json.dump([], open(OUT, 'w')); raise SystemExit('sin metro en tools/city.json: ' + OUT + ' = []')
 WP = 'https://es.wikipedia.org/w/api.php'
 
 
@@ -20,9 +26,9 @@ def get(params):
 
 
 # 1) Categoría madre de las estaciones (el nombre exacto varía): búsqueda en el espacio de categorías
-cands = [r['title'] for r in get({'action': 'query', 'list': 'search', 'srnamespace': 14, 'srsearch': 'Estaciones Metro de Madrid', 'srlimit': 20})['query']['search']]
+cands = [r['title'] for r in get({'action': 'query', 'list': 'search', 'srnamespace': 14, 'srsearch': M['search'], 'srlimit': 20})['query']['search']]
 print(cands, flush=True)
-lines_cats = [c for c in cands if re.fullmatch(r'Categoría:Estaciones (de la línea \d+|del Ramal) del metro de Madrid', c, re.I)]
+lines_cats = [c for c in cands if re.fullmatch(M['category_re'], c, re.I)]
 print(len(lines_cats), 'categorías de línea', flush=True)
 # 2) Miembros con coordenadas y categorías (de ellas salen las líneas). Subcategorías por línea si las hay.
 pages, todo, seen = {}, list(lines_cats), set()
@@ -39,7 +45,7 @@ while todo:
             if p.get('coordinates'): e['c'] = p['coordinates'][0]
             for c in p.get('categories', []):
                 m = re.search(r'[Ll]ínea (\d+)', c['title'])
-                if m and re.search('metro de Madrid', c['title'], re.I) and 'ligero' not in c['title']: e['l'].add(m.group(1))
+                if m and re.search(M['line_cat_re'], c['title'], re.I) and 'ligero' not in c['title']: e['l'].add(m.group(1))
                 if 'Ramal' in c['title']: e['l'].add('R')
             m = re.search(r'[Ll]ínea (\d+)', cat)
             e['l'].add(m.group(1) if m else 'R')
@@ -52,8 +58,8 @@ out = []
 for title, e in pages.items():
     if not e['c'] or not title.lower().startswith('estación'): continue
     name = re.sub(r'^Estación de(l)? ', lambda m: 'El ' if m.group(1) else '', title)
-    name = re.sub(r'\s*\((Metro de Madrid|Madrid|metro)\)$', '', name)
+    name = re.sub(M['strip_re'], '', name)
     ls = sorted(e['l'], key=lambda x: (x == 'R', int(x) if x.isdigit() else 0))
     out.append([name, round(e['c']['lat'], 5), round(e['c']['lon'], 5), ' '.join(ls)])
-json.dump(sorted(out), open('data/metro.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+json.dump(sorted(out), open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(out), 'estaciones', '| sin línea:', sum(1 for o in out if not o[3]))

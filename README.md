@@ -32,9 +32,11 @@ Guía-mapa de Madrid por sus 21 distritos, mobile-first (390×844, iPhone 14). W
 - Modo oscuro automático. PWA instalable con uso sin conexión (mapa y fotos ya vistos quedan en caché).
 
 ## Código
-Lo propio de la ciudad está en `js/city.js` (nombre, web, mapa, archivos de datos, lugares icónicos y textos locales como los niveles)
-y `tools/city.json` (para los scripts); el resto del código es genérico. Otra ciudad = esos dos archivos + sus datos
-(`tools/places.tsv`, `data/*.geojson`, `data/metro.json`).
+Lo propio de la ciudad está en `tools/city.json` (única fuente: nombre, web, colores, mapa, SEO, metro, lugares icónicos,
+textos locales como los niveles y nombres de logros); `python3 tools/build_city.py` lo aplica a `js/city.js` (generado), `index.html`,
+`manifest.webmanifest`, `privacy.html`, `vercel.json` y `css/styles.css`. El resto del código es genérico.
+Otra ciudad = ese archivo + sus datos (`tools/places.tsv`, `data/*.geojson`, `data/metro.json`): guía en `docs/NUEVA-CIUDAD.md`
+(`tools/new_city.py` prepara la copia).
 Sin build: `index.html` carga scripts clásicos (`js/data.js`, `config.js`, `auth.js`, `icons.js`, `badges.js`, `share.js`)
 y la app como módulos ES nativos en `js/app/`:
 `main.js` (arranque) · `state.js` (estado y progreso) · `geo.js` (distritos/barrios) · `map.js` (MapLibre, mapa de calor, pines) ·

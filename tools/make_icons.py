@@ -1,6 +1,7 @@
-"""Genera los iconos de la app (May en rojo: May con borde blanco de pegatina sobre rojo Madrid).
+"""Genera los iconos de la app (May en rojo: May con borde blanco de pegatina sobre el color de acento de tools/city.json).
 Uso: python3 tools/make_icons.py && node tools/render_icons.js"""
-import math
+import json, math
+ACCENT = json.load(open('tools/city.json'))['theme']['accent']
 RING = ''.join(f'<circle cx="{50+37*math.cos(i*2*math.pi/26):.1f}" cy="{57+37*math.sin(i*2*math.pi/26):.1f}" r="5"/>' for i in range(26))
 DOTS = ''.join(f'<circle cx="{x}" cy="{y}" r="2.2"/>' for x, y in [(30,32),(44,26),(58,27),(71,34),(22,48),(80,50),(20,66),(81,67),(28,82),(42,88),(58,88),(72,82)])
 MAY = ('<path d="M50 22q1-7 4-11" fill="none" stroke="#141414" stroke-width="3.2" stroke-linecap="round"/>'
@@ -16,7 +17,7 @@ SIL = (f'{RING}<circle cx="50" cy="57" r="37"/><path d="M53 13c5-8 14-11 23-9-4 
 def art(w):  # w: tamaño de May en el lienzo de 1024
     x, y = (1024 - w) / 2, (1024 - w) / 2 - w * 0.01
     sil = lambda c, sw: f'<g fill="{c}" stroke="{c}" stroke-width="{sw}" stroke-linejoin="round" stroke-linecap="round">{SIL}</g>'
-    return (f'<rect width="1024" height="1024" fill="#D6202C"/><g transform="rotate(-6 512 512)">'
+    return (f'<rect width="1024" height="1024" fill="{ACCENT}"/><g transform="rotate(-6 512 512)">'
             f'<svg x="{x+w*.024:.0f}" y="{y+w*.029:.0f}" width="{w}" height="{w}" viewBox="0 0 100 100">{sil("#8C1D26", 6)}</svg>'
             f'<svg x="{x:.0f}" y="{y:.0f}" width="{w}" height="{w}" viewBox="0 0 100 100">{sil("#fff", 6)}{MAY}</svg></g>')
 head = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">'

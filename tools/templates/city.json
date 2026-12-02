@@ -1,0 +1,43 @@
+{
+  "id": "{{id}}",
+  "name": "{{name}}",
+  "app": "{{app}}",
+  "site": "{{site}}",
+  "vercel_host": "{{id}}-passport.vercel.app",
+  "contact": "TODO@example.com",
+  "country": "ES",
+  "theme": { "accent": "#D6202C", "accent_dark": "#F0505A" },
+  "map": { "center": [0.0, 0.0], "zoom": 11, "minZoom": 9.5, "maxBounds": [[-1.0, -1.0], [1.0, 1.0]],
+    "attribution": "TODO fuente de los límites", "hideBaseLabel": "{{name}}" },
+  "files": { "districts": "data/distritos.geojson", "barrios": "data/barrios.geojson", "metro": null },
+  "iconic": [],
+  "wiki": { "search_suffix": " {{name}}", "strip_en": "\\s*\\(({{name}}|Spain)\\)$" },
+  "metro": null,
+  "metro_lines": { "colors": {}, "dark_text": [] },
+  "seo": {
+    "title": "{{app}} · Tu pasaporte para explorar {{name}}",
+    "description": "Mapa-guía de {{name}} por distritos y barrios: marca los lugares que visitas, confírmalos con GPS, gana sellos y sube de nivel. Gratis y sin descargas.",
+    "og_description": "Marca los lugares de {{name}} que visitas, confírmalos con GPS y pinta tu mapa de la ciudad.",
+    "ld_description": "Mapa-guía de {{name}} por distritos y barrios para marcar los lugares visitados, confirmarlos con GPS y ganar sellos.",
+    "manifest_description": "Guía-mapa de {{name}} por distritos: visita, sella y confirma por GPS.",
+    "noscript": "Qué ver en {{name}}: todos los lugares",
+    "google_verification": ""
+  },
+  "text": {
+    "es": {
+      "title.home": "Explora {{name}}", "ob.1.t": "Explora {{name}}", "ob.1.d": "{d} distritos, {b} barrios y más de {n} lugares esperando tu sello.",
+      "d.sub": "Distrito de {{name}} · {done}/{total} visitados · {gps} GPS", "level.max": "Nivel máximo: eres de {{name}} de toda la vida",
+      "share.city": "Todo {{name}}", "share.title": "Mi {{name}}", "share.join": "Únete y explora {{name}} conmigo", "stamp.gps": "CONFIRMADO POR GPS · {{APP}} ·",
+      "lvl.turista": "Turista", "lvl.forastero": "Forastero", "lvl.visitante": "Visitante", "lvl.vecino": "Vecino",
+      "lvl.madrileno": "Local", "lvl.castizo": "Experto", "lvl.chulapo": "Veterano", "lvl.gato": "Leyenda"
+    },
+    "en": {
+      "title.home": "Explore {{name}}", "ob.1.t": "Explore {{name}}", "ob.1.d": "{d} districts, {b} neighbourhoods and {n}+ places waiting for your stamp.",
+      "d.sub": "{{name}} district · {done}/{total} visited · {gps} GPS", "level.max": "Top level: you're a true {{name}} local",
+      "share.city": "All of {{name}}", "share.title": "My {{name}}", "share.join": "Join me exploring {{name}}", "stamp.gps": "CONFIRMED BY GPS · {{APP}} ·",
+      "lvl.turista": "Tourist", "lvl.forastero": "Outsider", "lvl.visitante": "Visitor", "lvl.vecino": "Neighbour",
+      "lvl.madrileno": "Local", "lvl.castizo": "Expert", "lvl.chulapo": "Veteran", "lvl.gato": "Legend"
+    }
+  },
+  "badges": {}
+}

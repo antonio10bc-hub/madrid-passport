@@ -3,11 +3,12 @@ Uso: python3 tools/build_data.py"""
 import csv, json, os, re
 rows = list(csv.DictReader(open('tools/places.tsv'), delimiter='\t'))
 old = {}
-for line in open('js/data.js'):                                     # formato actual: un objeto JSON por línea
+OLD = open('js/data.js').read() if os.path.exists('js/data.js') else ''   # ciudad nueva: aún no hay data.js
+for line in OLD.splitlines():                                     # formato actual: un objeto JSON por línea
     line = line.strip().rstrip(',')
     if line.startswith('{'):
         o = json.loads(line); old[o['id']] = {'zone': o.get('zone', ''), 'name': o['name'], 'type': o['type'], 'coords': o['coords']}
-for m in re.finditer(r"\{ id: '([^']+)'(?:, zone: '([^']*)')?, name: '((?:[^'\\]|\\.)*)', type: '([^']+)', coords: \[([\d.]+), (-[\d.]+)\]", open('js/data.js').read()):
+for m in re.finditer(r"\{ id: '([^']+)'(?:, zone: '([^']*)')?, name: '((?:[^'\\]|\\.)*)', type: '([^']+)', coords: \[([\d.]+), (-[\d.]+)\]", OLD):
     old[m[1]] = {'zone': m[2] or '', 'name': m[3].replace("\\'", "'"), 'type': m[4], 'coords': [float(m[5]), float(m[6])]}
 coords = json.load(open('tools/coords.json'))                       # coordenadas manuales (prioridad sobre data.js)
 override = json.load(open('tools/district_override.json'))  # lugares en el límite entre distritos
@@ -43,8 +44,9 @@ def _in_ring(x, y, r):
 def _in_geom(x, y, g): return any(_in_ring(x, y, p[0]) and not any(_in_ring(x, y, h) for h in p[1:]) for p in _polys(g))
 import unicodedata
 def _slug(s): return re.sub(r'[^a-z0-9]+', '-', unicodedata.normalize('NFD', s).encode('ascii', 'ignore').decode().lower()).strip('-')
-dist_f = json.load(open('data/distritos.geojson'))['features']
-bar_f = json.load(open('data/barrios.geojson'))['features']
+FILES = json.load(open('tools/city.json'))['files']
+dist_f = json.load(open(FILES['districts']))['features']
+bar_f = json.load(open(FILES['barrios']))['features']
 for p in out:
     y, x = p['coords']
     if not p.get('district'):

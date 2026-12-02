@@ -1,4 +1,6 @@
-// Logros. test(s) recibe { places, districts, barrios, lvl, blvl, visits } y devuelve [actual, objetivo]. en = [nombre, descripción] en inglés.
+// Logros (genéricos; «{city}» = nombre de la ciudad, y MP_CITY.badges puede renombrar cualquiera por id).
+// Los id se guardan en el progreso de los usuarios: no cambiarlos (p. ej. «madrid-entero» = visitarlo todo, en cualquier ciudad).
+// test(s) recibe { places, districts, barrios, lvl, blvl, visits } y devuelve [actual, objetivo]. en = [nombre, descripción] en inglés.
 (() => {
   const count = (s, f) => s.places.filter((p) => f(p) && s.lvl(p.id) > 0).length;
   const total = (s, f) => s.places.filter(f).length;
@@ -17,7 +19,7 @@
     { id: 'visitas-25', icon: 'route', name: 'Andarín', desc: 'Visita 25 lugares', en: ['Walker', 'Visit 25 places'], test: (s) => [count(s, () => true), 25] },
     { id: 'visitas-50', icon: 'compass', name: 'Explorador', desc: 'Visita 50 lugares', en: ['Explorer', 'Visit 50 places'], test: (s) => [count(s, () => true), 50] },
     { id: 'visitas-100', icon: 'ticket', name: 'Cien sellos', desc: 'Visita 100 lugares', en: ['A hundred stamps', 'Visit 100 places'], test: (s) => [count(s, () => true), 100] },
-    { id: 'visitas-250', icon: 'compass', name: 'Madrid de memoria', desc: 'Visita 250 lugares', en: ['Madrid by heart', 'Visit 250 places'], test: (s) => [count(s, () => true), 250] },
+    { id: 'visitas-250', icon: 'compass', name: '{city} de memoria', desc: 'Visita 250 lugares', en: ['{city} by heart', 'Visit 250 places'], test: (s) => [count(s, () => true), 250] },
     { id: 'gps-10', icon: 'target', name: 'Pisando calle', desc: 'Confirma 10 lugares por GPS', en: ['Street level', 'Confirm 10 places by GPS'], test: (s) => [s.places.filter((p) => s.lvl(p.id) === 2).length, 10] },
     { id: 'gps-50', icon: 'target', name: 'Suela gastada', desc: 'Confirma 50 lugares por GPS', en: ['Worn-out soles', 'Confirm 50 places by GPS'], test: (s) => [gps(s), 50] },
     { id: 'distrito-1', icon: 'flag', name: 'Distrito completo', desc: 'Completa un distrito entero', en: ['Full district', 'Complete a whole district'], test: (s) => [s.districts.filter((d) => d.places.length && d.places.every((p) => s.lvl(p.id) > 0)).length, 1] },
@@ -28,7 +30,7 @@
     { id: 'mercados', icon: 'mercado', name: 'De mercado en mercado', desc: 'Visita todos los mercados', en: ['Market hopper', 'Visit every market'], test: all('Mercado') },
     { id: 'parques', icon: 'parque', name: 'Pulmón verde', desc: 'Visita todos los parques', en: ['Green lung', 'Visit every park'], test: all('Parque') },
     { id: 'plazas', icon: 'plaza', name: 'De plaza en plaza', desc: 'Visita todas las plazas', en: ['Square to square', 'Visit every square'], test: all('Plaza') },
-    { id: 'miradores', icon: 'mirador', name: 'Madrid desde arriba', desc: 'Visita todos los miradores', en: ['Madrid from above', 'Visit every viewpoint'], test: all('Mirador') },
+    { id: 'miradores', icon: 'mirador', name: '{city} desde arriba', desc: 'Visita todos los miradores', en: ['{city} from above', 'Visit every viewpoint'], test: all('Mirador') },
     { id: 'iglesias', icon: 'iglesia', name: 'Campanario', desc: 'Visita todas las iglesias', en: ['Bell tower', 'Visit every church'], test: all('Iglesia') },
     { id: 'estadios', icon: 'estadio', name: 'Grada', desc: 'Visita todos los estadios', en: ['In the stands', 'Visit every stadium'], test: all('Estadio') },
     { id: 'teatros', icon: 'teatro', name: 'Telón arriba', desc: 'Visita todos los teatros', en: ['Curtain up', 'Visit every theatre'], test: all('Teatro') },
@@ -41,10 +43,18 @@
     { id: 'rincon-all', icon: 'star', name: 'Hasta el último rincón', desc: 'Completa todos los lugares con sitios dentro', en: ['Down to the last corner', 'Complete every place that has spots inside'], test: (s) => [nestsDone(s), nests(s).length] },
     { id: 'barrios-10', icon: 'barrio', name: 'Barrio a barrio', desc: 'Pisa 10 barrios', en: ['Block by block', 'Set foot in 10 neighbourhoods'], test: (s) => [barrios(s), 10] },
     { id: 'barrios-50', icon: 'route', name: 'Callejero', desc: 'Pisa 50 barrios', en: ['Street map', 'Set foot in 50 neighbourhoods'], test: (s) => [barrios(s), 50] },
-    { id: 'barrios-all', icon: 'map', name: 'De punta a punta', desc: 'Pisa todos los barrios de Madrid', en: ['End to end', 'Set foot in every neighbourhood'], test: (s) => [barrios(s), s.barrios.length] },
-    { id: 'madrid-entero', icon: 'crown', name: 'Gato de pura cepa', desc: 'Visita todos los lugares de Madrid', en: ['True-born Gato', 'Visit every place in Madrid'], test: (s) => [count(s, () => true), s.places.length] },
+    { id: 'barrios-all', icon: 'map', name: 'De punta a punta', desc: 'Pisa todos los barrios de {city}', en: ['End to end', 'Set foot in every neighbourhood'], test: (s) => [barrios(s), s.barrios.length] },
+    { id: 'madrid-entero', icon: 'crown', name: 'De pura cepa', desc: 'Visita todos los lugares de {city}', en: ['True-born local', 'Visit every place in {city}'], test: (s) => [count(s, () => true), s.places.length] },
     // Los dos últimos y más difíciles: todo confirmado con GPS (dorados)
-    { id: 'barrios-gps-all', icon: 'target', name: 'Huella dorada', desc: 'Pisa con GPS todos los barrios de Madrid', en: ['Golden footprint', 'Walk every neighbourhood in Madrid with GPS'], test: (s) => [s.barrios.filter((b) => s.blvl(b) === 2).length, s.barrios.length] },
-    { id: 'todo-gps', icon: 'star', name: 'Leyenda de Madrid', desc: 'Confirma con GPS absolutamente todo: lugares y barrios', en: ['Madrid legend', 'Confirm absolutely everything with GPS: places and neighbourhoods'], test: (s) => [s.places.filter((p) => s.lvl(p.id) === 2).length + s.barrios.filter((b) => s.blvl(b) === 2).length, s.places.length + s.barrios.length] },
+    { id: 'barrios-gps-all', icon: 'target', name: 'Huella dorada', desc: 'Pisa con GPS todos los barrios de {city}', en: ['Golden footprint', 'Walk every neighbourhood in {city} with GPS'], test: (s) => [s.barrios.filter((b) => s.blvl(b) === 2).length, s.barrios.length] },
+    { id: 'todo-gps', icon: 'star', name: 'Leyenda de {city}', desc: 'Confirma con GPS absolutamente todo: lugares y barrios', en: ['{city} legend', 'Confirm absolutely everything with GPS: places and neighbourhoods'], test: (s) => [s.places.filter((p) => s.lvl(p.id) === 2).length + s.barrios.filter((b) => s.blvl(b) === 2).length, s.places.length + s.barrios.length] },
   ];
+  // Textos propios de la ciudad: {city} y renombres de tools/city.json → badges
+  const C = window.MP_CITY || {}, fill = (x) => x.replaceAll('{city}', C.name || '');
+  for (const b of window.MP_BADGES) {
+    const o = C.badges?.[b.id];
+    if (o?.es) [b.name, b.desc] = o.es;
+    if (o?.en) b.en = o.en;
+    b.name = fill(b.name); b.desc = fill(b.desc); b.en = b.en.map(fill);
+  }
 })();
