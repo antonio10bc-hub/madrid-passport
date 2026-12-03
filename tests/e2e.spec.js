@@ -137,7 +137,11 @@ test('logros: nivel arriba, puntos y progreso por tipo', async ({ page }) => {
   // 10 (visita) + 20 (logro «Primer sello») + 5 por cada barrio sellado (el de Plaza Mayor y, si el GPS ya lo pisó, Sol)
   await expect(card.locator('.lvl-pts')).toContainText(/^(35|40)/);
   await expect(page.locator('.tp-row[data-type="Plaza"] .tp-n')).toHaveText(/^1\//);
+  await expect(page.locator('.pp')).toHaveCount(0);                                     // pestaña Progreso: sin sellos
+  await page.locator('[data-bview="stamps"]').click();
+  await expect(page.locator('.tp-row')).toHaveCount(0);
   await expect(page.locator('.pp.on')).toHaveCount(1);
+  await page.locator('[data-bview="types"]').click();
   // tocar un tipo lleva al mapa filtrado
   await page.locator('.tp-row[data-type="Museo"]').click();
   await expect(page.locator('#page')).toBeHidden();
@@ -150,6 +154,7 @@ test('logros: nivel arriba, puntos y progreso por tipo', async ({ page }) => {
 
 test('logros: los tres más difíciles van al final, los de GPS en dorado', async ({ page }) => {
   await page.locator('[data-tab="badges"]').click();
+  await page.locator('[data-bview="stamps"]').click();
   const names = await page.locator('.pp strong').allTextContents();
   expect(names.slice(-3)).toEqual(['Gato de pura cepa', 'Huella dorada', 'Leyenda de Madrid']);
 });
@@ -162,6 +167,7 @@ test('logro desbloqueado: aviso desde arriba que lleva a Logros', async ({ page 
   await expect(n).toContainText('Primer sello');
   await n.click();
   await expect(page.locator('#page-title')).toHaveText('Logros');
+  await expect(page.locator('.bseg-b.on')).toHaveAttribute('data-bview', 'stamps');   // abre la pestaña Sellos
   await expect(page.locator('.notif')).toHaveCount(0, { timeout: 2000 });
 });
 

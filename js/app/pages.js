@@ -29,7 +29,7 @@ export function checkBadges() {
   fresh.forEach((b) => track('badge_unlocked', { badge: b.id }));
   fresh.forEach((b) => setTimeout(() => notify({
     icon: b.icon, kicker: t('badge.kicker'), title: badgeName(b), text: badgeDesc(b), gold: GOLD_BADGES.has(b.id),
-    onTap: () => { track('badge_notif_tapped', { badge: b.id }); setTab('badges'); },
+    onTap: () => { track('badge_notif_tapped', { badge: b.id }); S.badgeView = 'stamps'; setTab('badges'); },
   }), 900));
 }
 export const levelState = () => {
@@ -216,6 +216,8 @@ function stampImg(b, i, n, goal, date) {
   if (!html) { html = stampSVG(b, i, n, goal, date); stampCache.set(k, html); }
   return html;
 }
+const ICO_CHART = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-9"/></svg>';
+const ICO_AWARD = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5L7 21l5-2.5 5 2.5-1.5-7.5"/></svg>';
 function renderBadges() {
   const s = badgeState();
   const got = MP_BADGES.filter((b) => S.badges[b.id]).length;
@@ -223,7 +225,12 @@ function renderBadges() {
   const items = MP_BADGES.map((b, i) => { const [n, goal] = b.test(s); return { b, i, n, goal, date: S.badges[b.id] }; })
     .sort((x, y) => (x.date && y.date ? x.date - y.date : x.date ? -1 : y.date ? 1 : y.n / y.goal - x.n / x.goal))
     .sort((x, y) => (LAST[x.b.id] || 0) - (LAST[y.b.id] || 0));
-  return `${levelHTML()}${typesHTML()}
+  // Pestañas Progreso | Sellos: solo se ve una parte a la vez (así no se confunden)
+  const sel = S.badgeView === 'stamps' ? 'stamps' : 'types';
+  const segBtn = (k, ico, label, n) => `<button class="bseg-b ${sel === k ? 'on' : ''}" role="tab" aria-selected="${sel === k}" data-bview="${k}">${ico}<span>${label}</span><small>${n}</small></button>`;
+  const seg = `<div class="bseg" role="tablist">${segBtn('types', ICO_CHART, t('bview.types'), `${progress(PLACES).done}/${PLACES.length}`)}${segBtn('stamps', ICO_AWARD, t('bview.stamps'), `${got}/${MP_BADGES.length}`)}</div>`;
+  if (sel === 'types') return `${levelHTML()}${seg}${typesHTML()}`;
+  return `${levelHTML()}${seg}
     <div class="pp-head"><span>${t('stamps')}</span><span>${got} / ${MP_BADGES.length}</span></div>
     <div class="pp-grid">${items.map(({ b, i, n, goal, date }) => `<div class="pp ${date ? 'on' : ''}" title="${esc(badgeDesc(b))}">
       ${stampImg(b, i, n, goal, date)}<strong>${esc(badgeName(b))}</strong></div>`).join('')}</div>`;
@@ -393,6 +400,12 @@ export function renderPage() {
     // chips: centra el del tipo elegido en su fila horizontal
     const row = $('#type-chips'), chip = row?.querySelector('.chip.on');
     if (chip) { const c = chip.getBoundingClientRect(), r = row.getBoundingClientRect(); row.scrollLeft += c.left + c.width / 2 - (r.left + r.width / 2); }
+  }));
+  pageBody.querySelectorAll('[data-bview]').forEach((el) => (el.onclick = () => {
+    if (S.badgeView === el.dataset.bview) return;
+    S.badgeView = el.dataset.bview; track('badges_view_switched', { view: S.badgeView });
+    try { localStorage.setItem('mp.bview', S.badgeView); } catch {}
+    renderPage();
   }));
   pageBody.querySelector('[data-barrios]')?.addEventListener('click', () => toast(t('barrio.hint')));
   bindPlaceItems(pageBody); bindMay(pageBody);
