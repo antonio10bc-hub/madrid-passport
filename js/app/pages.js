@@ -169,11 +169,11 @@ function levelHTML() {
 function typesHTML() {
   const rows = TYPES.map((ty) => ({ ty, ...progress(PLACES.filter((p) => p.type === ty)) }));
   const bp = bprogress(BARRIOS);
-  const cell = (label, pr, attr, ico) => `<button class="tp-row ${pr.done === pr.total ? 'done' : ''}" ${attr}>
+  const cell = (label, pr, attr, ico, k) => `<button class="tp-row ${pr.done === pr.total ? 'done' : ''}" style="--k:${k}" ${attr}>
     <span class="tp-tile">${MP_ICON(ico)}<span class="tp-name">${esc(label)}</span><i class="tp-bar"><i style="width:${pr.total ? (pr.done / pr.total) * 100 : 0}%"></i></i></span>
     <span class="tp-n">${pr.done}/${pr.total}</span></button>`;
   return `<div class="pp-head"><span>${t('bytype')}</span><span>${progress(PLACES).done} / ${PLACES.length}</span></div>
-    <div class="tp-list">${rows.map((r) => cell(typePlural(r.ty), r, `data-type="${esc(r.ty)}"`, r.ty)).join('')}${cell(t('barrios'), bp, 'data-barrios', 'barrio')}</div>`;
+    <div class="tp-list">${rows.map((r, k) => cell(typePlural(r.ty), r, `data-type="${esc(r.ty)}"`, r.ty, k)).join('')}${cell(t('barrios'), bp, 'data-barrios', 'barrio', rows.length)}</div>`;
 }
 
 // Logros como sellos de pasaporte (tinta). Formas y giro fijos por logro.
@@ -218,6 +218,19 @@ function stampImg(b, i, n, goal, date) {
 }
 const ICO_CHART = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-9"/></svg>';
 const ICO_AWARD = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5L7 21l5-2.5 5 2.5-1.5-7.5"/></svg>';
+// Cambio de pestaña sin repintar: la píldora se desliza y la parte nueva entra desde su lado
+function switchBadgeView(v) {
+  if (S.badgeView === v) return;
+  S.badgeView = v; track('badges_view_switched', { view: v });
+  try { localStorage.setItem('mp.bview', v); } catch {}
+  pageBody.querySelector('.bseg')?.setAttribute('data-v', v);
+  pageBody.querySelectorAll('[data-bview]').forEach((b) => { const on = b.dataset.bview === v; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  pageBody.querySelectorAll('.bpane').forEach((p) => {
+    const on = p.dataset.pane === v;
+    p.hidden = !on; p.classList.remove('enter');
+    if (on) { void p.offsetWidth; p.classList.add('enter'); clearTimeout(p._t); p._t = setTimeout(() => p.classList.remove('enter'), 1600); }
+  });
+}
 function renderBadges() {
   const s = badgeState();
   const got = MP_BADGES.filter((b) => S.badges[b.id]).length;
@@ -228,12 +241,13 @@ function renderBadges() {
   // Pestañas Progreso | Sellos: solo se ve una parte a la vez (así no se confunden)
   const sel = S.badgeView === 'stamps' ? 'stamps' : 'types';
   const segBtn = (k, ico, label, n) => `<button class="bseg-b ${sel === k ? 'on' : ''}" role="tab" aria-selected="${sel === k}" data-bview="${k}">${ico}<span>${label}</span><small>${n}</small></button>`;
-  const seg = `<div class="bseg" role="tablist">${segBtn('types', ICO_CHART, t('bview.types'), `${progress(PLACES).done}/${PLACES.length}`)}${segBtn('stamps', ICO_AWARD, t('bview.stamps'), `${got}/${MP_BADGES.length}`)}</div>`;
-  if (sel === 'types') return `${levelHTML()}${seg}${typesHTML()}`;
-  return `${levelHTML()}${seg}
+  const seg = `<div class="bseg" role="tablist" data-v="${sel}">${segBtn('types', ICO_CHART, t('bview.types'), `${progress(PLACES).done}/${PLACES.length}`)}${segBtn('stamps', ICO_AWARD, t('bview.stamps'), `${got}/${MP_BADGES.length}`)}</div>`;
+  // Las dos partes se pintan siempre y se alterna con CSS: cambiar de pestaña es instantáneo (los sellos ya están dibujados)
+  const pane = (k, html) => `<div class="bpane" data-pane="${k}" ${sel === k ? '' : 'hidden'}>${html}</div>`;
+  return `${levelHTML()}${seg}<div class="bpanes">${pane('types', typesHTML())}${pane('stamps', `
     <div class="pp-head"><span>${t('stamps')}</span><span>${got} / ${MP_BADGES.length}</span></div>
-    <div class="pp-grid">${items.map(({ b, i, n, goal, date }) => `<div class="pp ${date ? 'on' : ''}" title="${esc(badgeDesc(b))}">
-      ${stampImg(b, i, n, goal, date)}<strong>${esc(badgeName(b))}</strong></div>`).join('')}</div>`;
+    <div class="pp-grid">${items.map(({ b, i, n, goal, date }, k) => `<div class="pp ${date ? 'on' : ''}" style="--k:${Math.min(k, 20)}" title="${esc(badgeDesc(b))}">
+      ${stampImg(b, i, n, goal, date)}<strong>${esc(badgeName(b))}</strong></div>`).join('')}</div>`)}</div>`;
 }
 
 // ---------- Ajustes (engranaje del Diario): idioma, instalar app, introducción y privacidad ----------
@@ -401,12 +415,7 @@ export function renderPage() {
     const row = $('#type-chips'), chip = row?.querySelector('.chip.on');
     if (chip) { const c = chip.getBoundingClientRect(), r = row.getBoundingClientRect(); row.scrollLeft += c.left + c.width / 2 - (r.left + r.width / 2); }
   }));
-  pageBody.querySelectorAll('[data-bview]').forEach((el) => (el.onclick = () => {
-    if (S.badgeView === el.dataset.bview) return;
-    S.badgeView = el.dataset.bview; track('badges_view_switched', { view: S.badgeView });
-    try { localStorage.setItem('mp.bview', S.badgeView); } catch {}
-    renderPage();
-  }));
+  pageBody.querySelectorAll('[data-bview]').forEach((el) => (el.onclick = () => switchBadgeView(el.dataset.bview)));
   pageBody.querySelector('[data-barrios]')?.addEventListener('click', () => toast(t('barrio.hint')));
   bindPlaceItems(pageBody); bindMay(pageBody);
   renderAccount();

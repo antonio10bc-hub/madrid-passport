@@ -137,9 +137,10 @@ test('logros: nivel arriba, puntos y progreso por tipo', async ({ page }) => {
   // 10 (visita) + 20 (logro «Primer sello») + 5 por cada barrio sellado (el de Plaza Mayor y, si el GPS ya lo pisó, Sol)
   await expect(card.locator('.lvl-pts')).toContainText(/^(35|40)/);
   await expect(page.locator('.tp-row[data-type="Plaza"] .tp-n')).toHaveText(/^1\//);
-  await expect(page.locator('.pp')).toHaveCount(0);                                     // pestaña Progreso: sin sellos
+  await expect(page.locator('.pp').first()).toBeHidden();                              // pestaña Progreso: sellos ocultos
   await page.locator('[data-bview="stamps"]').click();
-  await expect(page.locator('.tp-row')).toHaveCount(0);
+  await expect(page.locator('.tp-row').first()).toBeHidden();
+  await expect(page.locator('.pp').first()).toBeVisible();
   await expect(page.locator('.pp.on')).toHaveCount(1);
   await page.locator('[data-bview="types"]').click();
   // tocar un tipo lleva al mapa filtrado

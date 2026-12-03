@@ -380,7 +380,6 @@ h1 { font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -.02e
 .pp strong { display: block; font-size: 11px; font-weight: 600; line-height: 1.25; margin-top: 0; text-wrap: balance; }
 .pp small { display: block; font-size: 11px; color: var(--muted); margin-top: 1px; line-height: 1.3; padding: 0 6px; }
 .pp:not(.on) strong { color: var(--muted); }
-.pp.on .pp-svg { animation: stamp-in .35s cubic-bezier(.2,1.4,.4,1) both; }
 @keyframes stamp-in { from { transform: scale(1.25); opacity: 0; } }
 
 /* ---------- Cuenta ---------- */
@@ -400,7 +399,7 @@ h1 { font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -.02e
 
 /* Rendimiento: no pintar filas/sellos fuera de pantalla */
 .row, .pitem, .place { content-visibility: auto; contain-intrinsic-height: auto 64px; }
-.pp { content-visibility: auto; contain-intrinsic-height: auto 120px; min-width: 0; }
+.pp { min-width: 0; }
 
 /* ================= Pulido visual ================= */
 /* Tipografía */
@@ -1078,10 +1077,25 @@ h2, h3 { font-weight: 600; }
 .pd-checks .chk { width: 76px; height: 76px; border-radius: 24px; }
 .pd-checks .chk svg { width: 34px; height: 34px; stroke-width: 2.6; }
 .pd-checks .chk::before { inset: -6px; }
-/* Logros: pestañas Progreso | Sellos */
-.bseg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 0 0 18px; background: var(--peel); border-radius: 16px; }
-.bseg-b { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 6px; border-radius: 12px; font: 600 15px var(--f-display); color: var(--wine); min-width: 0; transition: background .15s, box-shadow .15s; }
-.bseg-b .ico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+/* Logros: pestañas Progreso | Sellos. Píldora blanca que se desliza (como la barra de abajo) y la parte nueva entra desde su lado */
+.bseg { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 0 0 18px; background: var(--peel); border-radius: 16px; }
+.bseg::before { content: ''; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 6px); border-radius: 12px; background: var(--bg-2); box-shadow: var(--pop-s);
+  transition: transform .38s var(--ease-drawer); }
+.bseg[data-v="stamps"]::before { transform: translateX(calc(100% + 4px)); }
+.bseg-b { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 6px; border-radius: 12px; font: 600 15px var(--f-display); color: var(--wine); min-width: 0;
+  transition: color .25s var(--ease-out), transform .14s var(--ease-out); }
+.bseg-b:active { transform: scale(.95); }
+.bseg-b .ico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; transition: transform .35s cubic-bezier(.2,1.4,.4,1); }
+.bseg-b.on { color: var(--ink); }
+.bseg-b.on .ico { transform: scale(1.12) rotate(-6deg); }
 .bseg-b small { font: 500 12px 'DM Sans', sans-serif; opacity: .7; font-variant-numeric: tabular-nums; }
-.bseg-b.on { background: var(--bg-2); color: var(--ink); box-shadow: var(--pop-s); }
 .bseg-b:focus-visible { box-shadow: var(--focus); }
+.bpane.enter[data-pane="types"] { animation: bpane-l .34s var(--ease-out); }
+.bpane.enter[data-pane="stamps"] { animation: bpane-r .34s var(--ease-out); }
+@keyframes bpane-l { from { opacity: 0; transform: translateX(-18px); } }
+@keyframes bpane-r { from { opacity: 0; transform: translateX(18px); } }
+/* Al entrar, los sellos conseguidos caen uno tras otro; las categorías suben en cascada */
+.bpane.enter .pp.on .pp-svg { animation: stamp-in .38s cubic-bezier(.2,1.4,.4,1) both; animation-delay: calc(var(--k, 0) * 28ms); }
+.bpane.enter .tp-row { animation: tp-in .34s var(--ease-out) both; animation-delay: calc(var(--k, 0) * 22ms); }
+@keyframes tp-in { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .bseg::before, .bseg-b, .bseg-b .ico { transition: none; } .bpane.enter, .bpane.enter .pp.on .pp-svg, .bpane.enter .tp-row { animation: none; } }
