@@ -58,7 +58,7 @@ function sticker(i, label, icon, date, empty = '') {
   return `<svg viewBox="0 0 140 140" aria-hidden="true"><g transform="rotate(${rot} 70 70)">
     <g fill="rgba(70,25,15,.22)" transform="translate(4 5)">${shape(kind)}</g>
     <g fill="${col}" stroke="#fff" stroke-width="7">${shape(kind, 3)}</g>
-    <text x="70" y="${rect ? 45 : 39}" text-anchor="middle" class="pp-city">${esc(label.toUpperCase())}</text>
+    <text x="70" y="${rect ? 45 : label.length > 8 ? 42 : 39}" text-anchor="middle" class="pp-city"${label.length > 8 ? ` style="font-size:10px" textLength="${rect ? 88 : 72}" lengthAdjust="spacingAndGlyphs"` : ''}>${esc(label.toUpperCase())}</text>
     ${mid('#fff')}
     <rect x="34" y="${rect ? 86 : 90}" width="72" height="20" rx="10" fill="#fff"/>
     <text x="70" y="${rect ? 100 : 104}" text-anchor="middle" class="pp-date" fill="${col}">${esc(fmt(date, { day: 'numeric', month: 'short', year: '2-digit' }))}</text></g></svg>`;
@@ -369,6 +369,23 @@ function showOnboarding() {
 }
 function finishOb() { localStorage.setItem('pp-ob', '1'); const ob = layer.querySelector('.ob'); if (!ob) return; ob.classList.add('out'); setTimeout(closeLayer, 300); }
 
+/* ---------- Escritorio: paneles a los lados del móvil (presentación para el Grupo) ---------- */
+function renderDesk() {
+  const D = t('desk');
+  $('#desk-l').innerHTML = `<img class="desk-logo" src="img/logo.png" alt="Ciudades Patrimonio de la Humanidad de España"><span class="desk-eye">${D.eyebrow}</span>
+    <h1>${D.title}</h1><p>${D.lead}</p><div class="desk-head">${D.head}</div>
+    ${[['t1', 'pass', 'try-stamp'], ['t2', 'map', 'try-pass'], ['t3', 'award', 'try-all']].map(([k, i, a], n) => `<button class="try" data-act="${a}"><span class="try-n">${n + 1}</span><span><b>${D[k][0]}</b><small>${D[k][1]}</small></span><span class="chev"></span></button>`).join('')}`;
+  $('#desk-r').innerHTML = `<div class="qr-card"><img src="img/qr.svg" alt="QR"><b>${D.qrT}</b><small>${D.qrS}</small></div>
+    <div class="sign"><b>Antonio Bastos de Córdoba</b><span>${D.role}</span><a href="https://www.madridpassport.com" target="_blank" rel="noopener">madridpassport.com ↗</a></div>`;
+}
+function tryStamp() {
+  closeLayer(); localStorage.setItem('pp-ob', '1');
+  if (stamps.toledo) { delete stamps.toledo; save(); renderChrome(); }
+  setTab('map'); openCity('toledo'); setTimeout(() => addStamp('toledo', 'qr'), 900);
+}
+function tryPass() { closeLayer(); localStorage.setItem('pp-ob', '1'); if (!count()) fillDemo(); setTab('pass'); }
+function tryAll() { closeLayer(); localStorage.setItem('pp-ob', '1'); fillDemo(); setTab('badges'); setTimeout(showDiploma, 900); }
+
 /* ---------- Render general ---------- */
 function renderChrome() {
   const n = count();
@@ -381,7 +398,7 @@ function renderChrome() {
   renderTabs(); paintPins();
 }
 function renderAll() {
-  renderChrome();
+  renderChrome(); renderDesk();
   if (openId) openCity(openId, { fly: false, anim: false }); else renderList();
   if (tab !== 'map') renderPage();
 }
@@ -404,6 +421,9 @@ document.addEventListener('click', (e) => {
   if (a === 'fill') { closeLayer(); fillDemo(); buzz(10); }
   if (a === 'reset') { stamps = {}; save(); closeLayer(); renderAll(); }
   if (a === 'diploma') showDiploma();
+  if (a === 'try-stamp') tryStamp();
+  if (a === 'try-pass') tryPass();
+  if (a === 'try-all') tryAll();
   if (a === 'ob-done') finishOb();
   if (a === 'share') { const d = { title: t('dipTitle'), text: t('dipTxt'), url: location.origin }; navigator.share ? navigator.share(d).catch(() => {}) : navigator.clipboard?.writeText(`${d.text} ${d.url}`).then(() => toast('✓')); }
 });

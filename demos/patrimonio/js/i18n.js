@@ -1,5 +1,8 @@
 const S = {
   es: {
+    desk: { eyebrow: 'Propuesta · Diciembre 2026', title: 'Pasaporte digital de las 15 Ciudades Patrimonio', lead: 'Un complemento al pasaporte físico de 2027: los mismos sellos en el móvil, validados por GPS o por el QR de cada Oficina de Turismo.',
+      head: 'Pruébalo en 30 segundos', t1: ['Sella una ciudad', 'Toledo, como si escanearas el QR de su oficina'], t2: ['Abre tu pasaporte', 'Los 15 sellos y los que te faltan'], t3: ['Completa el recorrido', 'Logros y diploma de Viajero Patrimonio'],
+      qrT: 'Ábrelo en tu móvil', qrS: 'Escanea el código con la cámara', role: 'Creador de Madrid Passport' },
     ob: { next: 'Continuar', skip: 'Saltar', start: 'Empezar',
       t1: 'Las 15 Ciudades Patrimonio', d1: 'Un pasaporte para recorrer las ciudades españolas Patrimonio Mundial y coleccionar sus sellos.',
       t2: 'Sella con tu ubicación', d2: 'Cuando estés en la ciudad, pulsa «Sellar» y el GPS valida tu visita.',
@@ -50,6 +53,9 @@ const S = {
     more: 'Más en Wikipedia',
   },
   en: {
+    desk: { eyebrow: 'Proposal · December 2026', title: 'Digital passport for the 15 Heritage Cities', lead: 'A companion to the 2027 paper passport: the same stamps on the phone, validated by GPS or by the QR code at each Tourist Office.',
+      head: 'Try it in 30 seconds', t1: ['Stamp a city', 'Toledo, as if you scanned its office QR code'], t2: ['Open your passport', 'The 15 stamps and the ones to go'], t3: ['Complete the journey', 'Badges and the Heritage Traveller diploma'],
+      qrT: 'Open it on your phone', qrS: 'Scan the code with your camera', role: 'Creator of Madrid Passport' },
     ob: { next: 'Continue', skip: 'Skip', start: 'Start',
       t1: 'The 15 Heritage Cities', d1: 'A passport to travel through Spain’s World Heritage cities and collect their stamps.',
       t2: 'Stamp with your location', d2: 'When you are in the city, tap “Stamp” and GPS confirms your visit.',
@@ -100,6 +106,9 @@ const S = {
     more: 'More on Wikipedia',
   },
   fr: {
+    desk: { eyebrow: 'Proposition · Décembre 2026', title: 'Passeport numérique des 15 Villes du Patrimoine', lead: 'Un complément au passeport papier de 2027 : les mêmes tampons sur mobile, validés par GPS ou par le QR de chaque office de tourisme.',
+      head: 'Essayez en 30 secondes', t1: ['Tamponnez une ville', 'Tolède, comme en scannant le QR de son office'], t2: ['Ouvrez votre passeport', 'Les 15 tampons et ceux qui manquent'], t3: ['Complétez le parcours', 'Succès et diplôme de Voyageur du Patrimoine'],
+      qrT: 'Ouvrez-le sur votre mobile', qrS: 'Scannez le code avec l’appareil photo', role: 'Créateur de Madrid Passport' },
     ob: { next: 'Continuer', skip: 'Passer', start: 'Commencer',
       t1: 'Les 15 Villes du Patrimoine', d1: 'Un passeport pour parcourir les villes espagnoles du Patrimoine mondial et collectionner leurs tampons.',
       t2: 'Tamponnez avec votre position', d2: 'Dans la ville, touchez « Tamponner » et le GPS valide votre visite.',
