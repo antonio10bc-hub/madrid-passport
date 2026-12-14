@@ -99,7 +99,7 @@ const vis = (st = sheet.dataset.state) => ({ min: MIN, peek: PEEK, half: sheet.o
 const pad = (st = sheet.dataset.state) => {
   const h = app.offsetHeight, top = 120, tb = $('#tabbar').offsetHeight;
   let pb = Math.min(vis(st), h * 0.6) + tb + 24; if (top + pb > h - 140) pb = Math.max(0, h - 140 - top);
-  return { top, bottom: pb, left: 30, right: 30 };
+  return { top, bottom: pb, left: 22, right: 22 };
 };
 function setSheet(st) { sheet.dataset.state = st; body.inert = st === 'min'; }
 const ORDER = ['min', 'peek', 'half', 'full'];
@@ -147,7 +147,7 @@ $('#handle').addEventListener('mousedown', (e) => {
 sheet.addEventListener('click', (e) => { if (sheet.dataset.justDragged) { e.stopPropagation(); e.preventDefault(); } }, true);
 
 /* ---------- Mapa ---------- */
-const SPAIN = [[-9.4, 36.0], [3.4, 43.8]];
+const SPAIN = [[-9.0, 37.5], [1.9, 43.1]];   // encuadre de las 14 ciudades peninsulares + Ibiza
 const dark = matchMedia('(prefers-color-scheme: dark)').matches;
 let map, markers = {}, meMarker;
 function initMap() {
@@ -164,6 +164,7 @@ function initMap() {
   const lab = () => app.classList.toggle('labels', map.getZoom() >= 5.6);
   map.on('zoom', lab); lab();
   map.on('moveend', canBtn);
+  map.once('load', () => document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));
   map.on('click', (e) => { if (e.originalEvent.target.closest?.('.mk')) return; if (openId) closeCity(); else fitRegion(); });
   paintPins();
 }
