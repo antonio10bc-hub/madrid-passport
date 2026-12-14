@@ -176,6 +176,7 @@ function paintPins() {
 }
 const CANARIAS = [[-18.2, 27.6], [-13.4, 29.4]];
 const inCanarias = () => map && map.getCenter().lng < -12.5;
+const off = (st) => { const q = pad(st); return [0, (q.top - q.bottom) / 2]; };   // desplazamiento puntual (padding en flyTo se queda guardado y rompe fitBounds)
 const fitSpain = (st = 'peek', b = SPAIN) => map?.fitBounds(b, { padding: pad(st), duration: 700 });
 const fitRegion = (st = 'peek') => fitSpain(st, inCanarias() ? CANARIAS : SPAIN);
 const canBtn = () => { $('#canarias').textContent = inCanarias() ? t('peninsula') : 'Canarias'; };
@@ -228,7 +229,7 @@ function openCity(id, { fly = true, state = 'half', anim = true } = {}) {
     ${s ? `<button class="link" data-act="unstamp">${t('unstamp')}</button>` : ''}</div>`;
   body.scrollTop = 0;
   if (sheet.dataset.state === 'min' || sheet.dataset.state === 'peek' || state === 'full') setSheet(state);
-  if (fly && map) map.flyTo({ center: [c.ll[1], c.ll[0]], zoom: 11.5, padding: pad(sheet.dataset.state), duration: 1100, essential: true });
+  if (fly && map) map.flyTo({ center: [c.ll[1], c.ll[0]], zoom: 11.5, offset: off(sheet.dataset.state), duration: 1100, essential: true });
   wiki(c.wiki, getLang()).then((w) => {
     if (openId !== id || !w) return;
     const img = $('#hero-img'); if (w.img && img) { img.onload = () => img.classList.add('ok'); img.src = w.img; }
@@ -265,7 +266,7 @@ function locate() {
     if (map) { meMarker ??= new maplibregl.Marker({ element: Object.assign(document.createElement('div'), { className: 'me' }) }); meMarker.setLngLat([me[1], me[0]]).addTo(map); }
     const [c, d] = CITIES.map((x) => [x, km(me, x.ll)]).sort((a, b) => a[1] - b[1])[0];
     if (d <= GPS_RADIUS_KM) { openCity(c.id); addStamp(c.id, 'gps'); }
-    else { toast(t('notNear', { c: c.name, d: Math.round(d).toLocaleString(getLang()) }), 3600); map?.flyTo({ center: [me[1], me[0]], zoom: 6, padding: pad(), duration: 900 }); }
+    else { toast(t('notNear', { c: c.name, d: Math.round(d).toLocaleString(getLang()) }), 3600); map?.flyTo({ center: [me[1], me[0]], zoom: 6, offset: off(), duration: 900 }); }
   }, () => { btn.classList.remove('loading'); toast(t('geoErr')); }, { enableHighAccuracy: true, timeout: 12000 });
 }
 function stampHere(id) {

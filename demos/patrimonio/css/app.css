@@ -68,7 +68,7 @@ button, a { touch-action: manipulation; }
 
 /* ---------- Mapa ---------- */
 #map { position: absolute; inset: 0; background: var(--map-bg); }
-.maplibregl-ctrl-top-left { top: calc(var(--top) + 76px); left: 12px; }
+.maplibregl-ctrl-top-left { top: calc(var(--top) + 126px); left: 12px; }
 #app.on-page .maplibregl-ctrl-top-left { display: none; }
 .maplibregl-ctrl-attrib.maplibregl-compact { margin: 0 !important; opacity: .55; transform: scale(.85); transform-origin: left top; background: rgba(var(--bg-a),.85); color: var(--ink); font-size: 10px; }
 .maplibregl-ctrl-attrib a { color: var(--ink); }
