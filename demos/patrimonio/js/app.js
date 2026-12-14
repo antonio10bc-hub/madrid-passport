@@ -163,6 +163,8 @@ function initMap() {
   });
   const lab = () => app.classList.toggle('labels', map.getZoom() >= 5.6);
   map.on('zoom', lab); lab();
+  map.on('moveend', canBtn);
+  map.on('click', (e) => { if (e.originalEvent.target.closest?.('.mk')) return; if (openId) closeCity(); else fitRegion(); });
   paintPins();
 }
 function paintPins() {
@@ -172,7 +174,11 @@ function paintPins() {
     p.innerHTML = stamps[id] ? `<svg viewBox="0 0 24 24">${P.check}</svg>` : '';
   }
 }
-const fitSpain = (st = 'peek') => map?.fitBounds(SPAIN, { padding: pad(st), duration: 700 });
+const CANARIAS = [[-18.2, 27.6], [-13.4, 29.4]];
+const inCanarias = () => map && map.getCenter().lng < -12.5;
+const fitSpain = (st = 'peek', b = SPAIN) => map?.fitBounds(b, { padding: pad(st), duration: 700 });
+const fitRegion = (st = 'peek') => fitSpain(st, inCanarias() ? CANARIAS : SPAIN);
+const canBtn = () => { $('#canarias').textContent = inCanarias() ? t('peninsula') : 'Canarias'; };
 
 /* ---------- Panel: lista ---------- */
 let openId = null;
@@ -211,6 +217,7 @@ function openCity(id, { fly = true, state = 'half', anim = true } = {}) {
   body.innerHTML = `<div class="${anim ? 'swap' : ''}"><button class="back" data-act="back">${t('back')}</button>
     <div class="hero"><img id="hero-img" alt="">${s ? `<span class="badge-got">${cityStamp(c, s.date)}</span>` : ''}</div>
     <div class="pd-head"><h2>${esc(c.name)}</h2><small>${esc(c.region)}</small></div>
+    ${s ? `<button class="cta done" data-act="noop">${ico('check', '')}${t('stampedBtn')} · ${fmt(s.date)}</button>` : `<button class="cta big" data-act="stamp">${ico('pass', '')}${t('stampBtn')}</button>`}
     <div class="unesco"><img src="img/mark.png" alt=""><div><b>${esc(c.bien)}</b><span>${t('bien', { y: c.year })}</span></div></div>
     <p class="desc" id="desc"><span class="skel" style="display:block"></span><span class="skel" style="display:block;width:80%"></span></p>
     <div class="sec">${t('hitos')}</div><div class="tags">${c.hitos.map((h) => `<span>${esc(h)}</span>`).join('')}</div>
@@ -218,7 +225,7 @@ function openCity(id, { fly = true, state = 'half', anim = true } = {}) {
       : `<div class="sec">${t('howTitle')}</div><div class="steps"><div><i>${ico('gps', '')}</i><span>${t('howGps')}</span></div><div><i>${ico('qr', '')}</i><span>${t('howQr')}</span></div></div>`}
     <div class="sec">${t('physical')}</div>
     <a class="info-row" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}">${ico('pin', '')}<div>${t('office', { c: esc(c.name) })}<small>${t('officeSub')}</small></div><span class="chev"></span></a>
-    ${s ? `<button class="link" data-act="unstamp">${t('unstamp')}</button>` : `<button class="cta" data-act="simulate">${ico('play', '')}${t('simulate')}</button>`}</div>`;
+    ${s ? `<button class="link" data-act="unstamp">${t('unstamp')}</button>` : ''}</div>`;
   body.scrollTop = 0;
   if (sheet.dataset.state === 'min' || sheet.dataset.state === 'peek' || state === 'full') setSheet(state);
   if (fly && map) map.flyTo({ center: [c.ll[1], c.ll[0]], zoom: 11.5, padding: pad(sheet.dataset.state), duration: 1100, essential: true });
@@ -228,7 +235,7 @@ function openCity(id, { fly = true, state = 'half', anim = true } = {}) {
     $('#desc').innerHTML = `${esc(w.text || '')} <a href="${w.url}" target="_blank" rel="noopener">${t('more')} ↗</a>`;
   }).catch(() => { if (openId === id) $('#desc').textContent = ''; });
 }
-function closeCity() { renderList(true); setSheet('peek'); fitSpain('peek'); }
+function closeCity() { renderList(true); setSheet('peek'); fitRegion('peek'); }
 
 /* ---------- Sellar ---------- */
 function addStamp(id, via) {
@@ -261,6 +268,16 @@ function locate() {
     else { toast(t('notNear', { c: c.name, d: Math.round(d).toLocaleString(getLang()) }), 3600); map?.flyTo({ center: [me[1], me[0]], zoom: 6, padding: pad(), duration: 900 }); }
   }, () => { btn.classList.remove('loading'); toast(t('geoErr')); }, { enableHighAccuracy: true, timeout: 12000 });
 }
+function stampHere(id) {
+  const c = BY_ID[id], btn = body.querySelector('[data-act=stamp]');
+  btn?.classList.add('loading'); buzz(8);
+  const demo = (d) => { addStamp(id, 'demo'); if (d != null) setTimeout(() => toast(t('demoStamp', { c: c.name, d: Math.round(d).toLocaleString(getLang()) }), 3200), 2500); };
+  if (!navigator.geolocation) return demo();
+  navigator.geolocation.getCurrentPosition((p) => {
+    const d = km([p.coords.latitude, p.coords.longitude], c.ll);
+    d <= GPS_RADIUS_KM ? addStamp(id, 'gps') : demo(d);
+  }, () => demo(), { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
+}
 function fillDemo() {
   const day = 864e5, order = ['segovia', 'avila', 'toledo', 'alcala', 'cuenca', 'salamanca', 'caceres', 'merida', 'cordoba', 'ubeda', 'baeza', 'santiago', 'tarragona', 'ibiza', 'laguna'];
   let d = new Date(Date.now() - 330 * day); while (d.getDay() !== 6) d = new Date(+d + day);
@@ -276,7 +293,7 @@ function fillDemo() {
 
 /* ---------- Páginas ---------- */
 let tab = 'map';
-const TABS = [['map', 'tabMap', 'map'], ['pass', 'tabPass', 'pass'], ['badges', 'tabBadges', 'badge'], ['data', 'tabData', 'data']];
+const TABS = [['pass', 'tabPass', 'pass'], ['map', 'tabMap', 'map'], ['badges', 'tabBadges', 'badge']];
 function setTab(k) {
   if (k === tab && k !== 'map') { $('#page-body').scrollTo({ top: 0, behavior: 'smooth' }); return; }
   tab = k; buzz(6);
@@ -302,31 +319,7 @@ function renderPage() {
     pb.innerHTML = `<p class="lead">${t('badgesSub')}</p><div class="pp-head"><span>${t('badgesTitle')} · ${got.length}/${BADGES.length}</span></div>
       <div class="pp-grid">${BADGES.map(([k, ic], i) => { const [nm, d] = t('b.' + k); const on = got.includes(k);
         return `<div class="pp ${on ? 'on' : ''}">${sticker(i + 2, nm.split(' ')[0], ic, on ? dates[k] : null)}<strong>${esc(nm)}</strong><small>${esc(d)}</small></div>`; }).join('')}</div>`;
-  } else if (tab === 'data') {
-    $('#page-title').textContent = t('tabData'); $('#gear').hidden = true;
-    pb.innerHTML = dataHTML();
   }
-}
-function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
-function dataHTML() {
-  const r = rng(42), L = getLang(), nf = (v) => v.toLocaleString(L);
-  const cityV = CITIES.map((c) => [c.name, Math.round(800 + r() * 2600 + (['toledo', 'segovia', 'salamanca', 'cordoba', 'santiago'].includes(c.id) ? 2200 : 0))]).sort((a, b) => b[1] - a[1]);
-  const monthV = [38, 44, 62, 78, 82, 70, 64, 72, 80, 86, 58, 52].map((v) => Math.round(v * (0.9 + r() * 0.2)));
-  const total = cityV.reduce((s, [, v]) => s + v, 0), low = [0, 1, 10, 11];
-  const off = Math.round((low.reduce((s, i) => s + monthV[i], 0) / monthV.reduce((a, b) => a + b)) * 100);
-  const routes = [['Úbeda', 'Baeza', 1240], ['Cáceres', 'Mérida', 980], ['Ávila', 'Segovia', 910], ['Toledo', 'Cuenca', 640], ['Salamanca', 'Ávila', 520]];
-  const origin = [['ES', 58], ['FR', 11], ['GB', 8], ['US', 7], ['DE', 6], ['IT', 5], ['MX', 5]];
-  const mm = Math.max(...monthV);
-  const hb = (rows, m, suf = '') => `<div class="hb">${rows.map(([l, v], i) => `<div><span>${esc(l)}</span><i><b style="width:${(v / m) * 100}%;animation-delay:${i * 40}ms"></b></i><span>${nf(v)}${suf}</span></div>`).join('')}</div>`;
-  return `<p class="lead">${t('dataSub')}</p><span class="sim">${t('simData')}</span>
-    <div class="kpis"><div class="kpi"><b>${nf(12480)}</b><span>${t('kActive')}</span></div><div class="kpi"><b>${nf(total)}</b><span>${t('kStamps')}</span></div>
-    <div class="kpi"><b>${off}%</b><span>${t('kOff')}</span></div><div class="kpi"><b>${(total / 12480).toLocaleString(L, { maximumFractionDigits: 1 })}</b><span>${t('kAvg')}</span></div></div>
-    <div class="card"><h3>${t('chMonth')}</h3><div class="cols">${monthV.map((v, i) => `<div class="${low.includes(i) ? 'off' : ''}"><b style="height:${(v / mm) * 100}%;animation-delay:${i * 30}ms"></b>${t('months')[i]}</div>`).join('')}</div>
-      <div class="legend"><span><i></i>${t('legend')[0]}</span><span><i class="off"></i>${t('legend')[1]}</span></div></div>
-    <div class="card"><h3>${t('chRoutes')}</h3>${hb(routes.map(([a, b, v]) => [`${a} ↔ ${b}`, v]), routes[0][2])}</div>
-    <div class="card"><h3>${t('chCity')}</h3>${hb(cityV, cityV[0][1])}</div>
-    <div class="card"><h3>${t('chOrigin')}</h3>${hb(origin.map(([k, v]) => [t('countries')[k], v]), 58, '%')}</div>
-    <p class="note">${t('dataNote')}</p>`;
 }
 
 /* ---------- Capas ---------- */
@@ -343,15 +336,37 @@ function showDiploma() {
     <div class="mini-grid">${CITIES.map((c, i) => cityStamp(c, stamps[c.id]?.date).replace('<svg', `<svg style="animation-delay:${i * 60}ms"`)).join('')}</div>
     <button class="cta sm" data-act="share">${t('share')}</button><button class="link" data-act="close-veil">${t('close')}</button></div></div>`;
 }
-function showOnboarding() {
-  const art = [['segovia', 18, 10, 0], ['cordoba', 120, 40, 120], ['santiago', 220, 4, 240], ['toledo', 70, 100, 360]];
-  const now = new Date().toISOString();
-  layer.innerHTML = `<div class="ob"><img class="hero-logo" src="img/logo.png" alt="">
-    <div class="ob-art">${art.map(([id, x, y, d]) => cityStamp(BY_ID[id], now).replace('<svg', `<svg style="left:${x}px;top:${y}px;animation-delay:${d + 150}ms"`)).join('')}</div>
-    <h1>${t('obTitle')}</h1><p class="lead">${t('obLead')}</p>
-    <div class="steps"><div><i>${ico('gps', '')}</i><span>${t('howGps')}</span></div><div><i>${ico('qr', '')}</i><span>${t('howQr')}</span></div><div><i>${ico('award', '')}</i><span>${t('obReward')}</span></div></div>
-    <button class="cta" data-act="ob-done">${t('obGo')}</button></div>`;
+// Bienvenida por pasos (como Madrid Passport): deslizar o «Continuar», puntos de progreso, ilustración animada en cada paso
+function spainSVG() {
+  const pen = CITIES.filter((c) => c.id !== 'laguna'), x = (l) => ((l + 9.6) / 13.4) * 260 + 10, y = (l) => (43.9 - l) * 25.3 + 10;
+  const coast = [[-9.3, 43.0], [-8.0, 43.7], [-5.8, 43.6], [-3.8, 43.45], [-1.8, 43.4], [0.7, 42.8], [3.2, 42.4], [3.2, 41.9], [2.1, 41.3], [0.9, 41.0], [0.2, 40.0], [-0.3, 39.4], [0.2, 38.8], [-0.5, 38.3], [-0.8, 37.6], [-1.6, 37.3], [-2.1, 36.7], [-4.4, 36.7], [-5.6, 36.0], [-6.3, 36.8], [-7.4, 37.2], [-8.9, 37.0], [-8.8, 38.5], [-9.5, 38.8], [-8.9, 40.2], [-8.7, 41.8], [-8.9, 42.5]];
+  return `<svg viewBox="0 0 280 262" class="ob-spain" aria-hidden="true"><path class="ob-pen" d="M${coast.map(([lo, la]) => `${x(lo).toFixed(1)},${y(la).toFixed(1)}`).join('L')}Z"/>${pen.map((c, i) => `<circle cx="${x(c.ll[1]).toFixed(1)}" cy="${y(c.ll[0]).toFixed(1)}" r="9" style="--n:${i}"/>`).join('')}
+    <rect x="8" y="228" width="66" height="28" rx="8" class="ob-inset"/><circle cx="40" cy="242" r="7" style="--n:15"/></svg>`;
 }
+const OB_GPS = `<svg viewBox="0 0 260 230" class="ob-gps" aria-hidden="true">
+  <circle cx="130" cy="118" r="88" fill="var(--acc)" fill-opacity=".08"/><circle class="ob-ring" cx="130" cy="118" r="88" fill="none" stroke="var(--acc)" stroke-width="2" stroke-dasharray="7 7"/>
+  <g class="ob-me"><circle r="22" fill="#0E9F94" fill-opacity=".18"/><circle r="11" fill="#0E9F94" stroke="#fff" stroke-width="4"/></g></svg>`;
+const OB_QR = `<svg viewBox="0 0 160 160" class="ob-qr" aria-hidden="true"><rect x="8" y="8" width="144" height="144" rx="22" fill="var(--bg)" stroke="var(--line)" stroke-width="3"/>
+  <g fill="var(--ink)"><path d="M28 28h36v36H28zM96 28h36v36H96zM28 96h36v36H28z" fill="none" stroke="var(--ink)" stroke-width="8"/><rect x="40" y="40" width="12" height="12"/><rect x="108" y="40" width="12" height="12"/><rect x="40" y="108" width="12" height="12"/>
+  <rect x="96" y="96" width="12" height="12"/><rect x="120" y="96" width="12" height="12"/><rect x="108" y="108" width="12" height="12"/><rect x="96" y="120" width="12" height="12"/><rect x="120" y="120" width="12" height="12"/><rect x="76" y="28" width="10" height="10"/><rect x="76" y="76" width="10" height="10"/><rect x="28" y="76" width="10" height="10"/></g>
+  <rect class="ob-scan" x="14" y="20" width="132" height="4" rx="2" fill="#0E9F94"/></svg>`;
+function showOnboarding() {
+  const now = new Date().toISOString();
+  const st = (id, cls) => `<span class="ob-st ${cls}">${cityStamp(BY_ID[id], now)}</span>`;
+  const ills = [spainSVG(), OB_GPS + st('segovia', 'g'), OB_QR + st('cordoba', 'q'),
+    `<div class="ob-pile">${st('santiago', 'p1')}${st('toledo', 'p2')}${st('salamanca', 'p3')}<span class="ob-st p4">${sticker(0, t('reward'), 'award', now)}</span></div>`];
+  layer.innerHTML = `<div class="ob" role="dialog" aria-modal="true"><button class="ob-skip" data-act="ob-done">${t('ob.skip')}</button>
+    <div class="ob-track" id="ob-track">${ills.map((ill, i) => `<section class="ob-slide ${i ? '' : 'on'}"><div class="ob-ill"><span class="ob-blob"></span>${ill}</div>
+      ${i ? '' : '<img class="ob-logo" src="img/logo.png" alt="">'}<h1>${t('ob.t' + (i + 1))}</h1><p>${t('ob.d' + (i + 1))}</p></section>`).join('')}</div>
+    <div class="ob-foot"><div class="ob-dots">${ills.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div><button class="cta" id="ob-next">${t('ob.next')}</button></div></div>`;
+  const tr = $('#ob-track'), slides = [...tr.children], dots = [...layer.querySelectorAll('.ob-dots i')], next = $('#ob-next');
+  let idx = 0;
+  const paint = () => { slides.forEach((s, i) => s.classList.toggle('on', i === idx)); dots.forEach((d, i) => d.classList.toggle('on', i === idx));
+    next.textContent = idx === ills.length - 1 ? t('ob.start') : t('ob.next'); layer.querySelector('.ob-skip').style.visibility = idx === ills.length - 1 ? 'hidden' : ''; };
+  tr.addEventListener('scroll', () => { const i = Math.round(tr.scrollLeft / tr.clientWidth); if (i !== idx) { idx = i; paint(); buzz(5); } }, { passive: true });
+  next.onclick = () => idx < ills.length - 1 ? tr.scrollTo({ left: (idx + 1) * tr.clientWidth, behavior: 'smooth' }) : finishOb();
+}
+function finishOb() { localStorage.setItem('pp-ob', '1'); const ob = layer.querySelector('.ob'); if (!ob) return; ob.classList.add('out'); setTimeout(closeLayer, 300); }
 
 /* ---------- Render general ---------- */
 function renderChrome() {
@@ -360,7 +375,7 @@ function renderChrome() {
   $('#ring span').textContent = `${n}/15`;
   $('#lang-btn').textContent = getLang().toUpperCase();
   $('#demo-pill').textContent = t('demo');
-  $('#canarias').textContent = 'Canarias';
+  canBtn();
   document.title = t('app') + ' · Demo';
   renderTabs(); paintPins();
 }
@@ -375,7 +390,7 @@ document.addEventListener('click', (e) => {
   if (!el) return;
   if (el.id === 'locate') return locate();
   if (el.id === 'gear') return showSettings();
-  if (el.id === 'canarias') return openCity('laguna');
+  if (el.id === 'canarias') { if (openId) { renderList(true); setSheet('peek'); } return fitSpain('peek', inCanarias() ? SPAIN : CANARIAS); }
   if (el.id === 'lang-btn') { setLang(LANGS[(LANGS.indexOf(getLang()) + 1) % LANGS.length]); return renderAll(); }
   if (el.dataset.tab) return setTab(el.dataset.tab);
   if (el.dataset.lang) { setLang(el.dataset.lang); renderAll(); return showSettings(); }
@@ -383,12 +398,12 @@ document.addEventListener('click', (e) => {
   const a = el.dataset.act;
   if (a === 'close-veil' && e.target === el) closeLayer();
   if (a === 'back') closeCity();
-  if (a === 'simulate') addStamp(openId, 'demo');
+  if (a === 'stamp') stampHere(openId);
   if (a === 'unstamp') { delete stamps[openId]; save(); renderChrome(); openCity(openId, { fly: false, anim: false }); }
   if (a === 'fill') { closeLayer(); fillDemo(); buzz(10); }
   if (a === 'reset') { stamps = {}; save(); closeLayer(); renderAll(); }
   if (a === 'diploma') showDiploma();
-  if (a === 'ob-done') { localStorage.setItem('pp-ob', '1'); layer.querySelector('.ob').style.animation = 'fade-in .25s reverse forwards'; setTimeout(closeLayer, 240); }
+  if (a === 'ob-done') finishOb();
   if (a === 'share') { const d = { title: t('dipTitle'), text: t('dipTxt'), url: location.origin }; navigator.share ? navigator.share(d).catch(() => {}) : navigator.clipboard?.writeText(`${d.text} ${d.url}`).then(() => toast('✓')); }
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (layer.firstChild) closeLayer(); else if (openId) closeCity(); } });

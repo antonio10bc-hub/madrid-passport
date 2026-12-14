@@ -1,5 +1,11 @@
 const S = {
   es: {
+    ob: { next: 'Continuar', skip: 'Saltar', start: 'Empezar',
+      t1: 'Las 15 Ciudades Patrimonio', d1: 'Un pasaporte para recorrer las ciudades españolas Patrimonio Mundial y coleccionar sus sellos.',
+      t2: 'Sella con tu ubicación', d2: 'Cuando estés en la ciudad, pulsa «Sellar» y el GPS valida tu visita.',
+      t3: 'O en la Oficina de Turismo', d3: 'Escanea el QR del mostrador: allí también sellas tu pasaporte de papel.',
+      t4: 'Completa las 15', d4: 'Consigue logros por el camino y tu diploma de Viajero Patrimonio al final.' },
+    stampBtn: 'Sellar', stampedBtn: 'Sellada', demoStamp: 'Demo: sellado sin estar en {c} (a {d} km).', peninsula: 'Península',
     back: 'Ciudades', listTitle: 'Las 15 ciudades', countShort: '{n}/15 selladas', remaining: 'Te faltan {n}',
     obTitle: 'Tu pasaporte de las 15 Ciudades Patrimonio', obLead: 'Recorre las ciudades españolas Patrimonio Mundial y colecciona sus sellos: en el móvil y en papel.',
     obReward: 'Completa las 15 y consigue tu diploma de Viajero Patrimonio.', obGo: 'Empezar',
@@ -44,6 +50,12 @@ const S = {
     more: 'Más en Wikipedia',
   },
   en: {
+    ob: { next: 'Continue', skip: 'Skip', start: 'Start',
+      t1: 'The 15 Heritage Cities', d1: 'A passport to travel through Spain’s World Heritage cities and collect their stamps.',
+      t2: 'Stamp with your location', d2: 'When you are in the city, tap “Stamp” and GPS confirms your visit.',
+      t3: 'Or at the Tourist Office', d3: 'Scan the QR code at the desk, where you also stamp your paper passport.',
+      t4: 'Complete all 15', d4: 'Earn badges along the way and your Heritage Traveller diploma at the end.' },
+    stampBtn: 'Stamp', stampedBtn: 'Stamped', demoStamp: 'Demo: stamped without being in {c} ({d} km away).', peninsula: 'Mainland',
     back: 'Cities', listTitle: 'The 15 cities', countShort: '{n}/15 stamped', remaining: '{n} to go',
     obTitle: 'Your passport to the 15 Heritage Cities', obLead: 'Travel through Spain’s World Heritage cities and collect their stamps: on your phone and on paper.',
     obReward: 'Complete all 15 to earn your Heritage Traveller diploma.', obGo: 'Start',
@@ -88,6 +100,12 @@ const S = {
     more: 'More on Wikipedia',
   },
   fr: {
+    ob: { next: 'Continuer', skip: 'Passer', start: 'Commencer',
+      t1: 'Les 15 Villes du Patrimoine', d1: 'Un passeport pour parcourir les villes espagnoles du Patrimoine mondial et collectionner leurs tampons.',
+      t2: 'Tamponnez avec votre position', d2: 'Dans la ville, touchez « Tamponner » et le GPS valide votre visite.',
+      t3: 'Ou à l’office de tourisme', d3: 'Scannez le QR du comptoir, où vous tamponnez aussi le passeport papier.',
+      t4: 'Complétez les 15', d4: 'Gagnez des succès en chemin et votre diplôme de Voyageur du Patrimoine à la fin.' },
+    stampBtn: 'Tamponner', stampedBtn: 'Tamponnée', demoStamp: 'Démo : tamponné sans être à {c} (à {d} km).', peninsula: 'Péninsule',
     back: 'Villes', listTitle: 'Les 15 villes', countShort: '{n}/15 tamponnées', remaining: 'Plus que {n}',
     obTitle: 'Votre passeport des 15 Villes du Patrimoine', obLead: 'Parcourez les villes espagnoles du Patrimoine mondial et collectionnez leurs tampons : sur mobile et sur papier.',
     obReward: 'Complétez les 15 pour obtenir votre diplôme de Voyageur du Patrimoine.', obGo: 'Commencer',

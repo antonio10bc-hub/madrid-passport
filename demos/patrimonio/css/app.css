@@ -53,10 +53,10 @@ button, a { touch-action: manipulation; }
   display: flex; justify-content: space-between; align-items: center;
   background: linear-gradient(var(--bg) 72%, rgba(var(--bg-a),0)); pointer-events: none; }
 .topbar > * { pointer-events: auto; }
-.brand { display: flex; flex-direction: column; gap: 4px; }
-.logo { height: 38px; width: auto; display: block; }
-.demo-pill { align-self: flex-start; font-size: 9.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--acc);
-  background: rgba(var(--acc-a),.1); padding: 2px 7px; border-radius: 99px; }
+.brand { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0; }
+.logo { height: 36px; width: auto; max-width: none; flex: none; display: block; object-fit: contain; }
+.demo-pill { font-size: 8.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--acc); white-space: nowrap;
+  background: rgba(var(--acc-a),.1); padding: 2px 6px; border-radius: 99px; line-height: 1.3; }
 .tb-r { display: flex; align-items: center; gap: 8px; }
 .lang-btn { height: 34px; min-width: 34px; padding: 0 8px; border-radius: 99px; background: var(--bg-2); font-size: 12px; font-weight: 700; letter-spacing: .04em; }
 .ring { position: relative; width: 38px; height: 38px; flex: none; }
@@ -250,16 +250,65 @@ button, a { touch-action: manipulation; }
 .diploma .mini-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
 .diploma .mini-grid svg { width: 100%; }
 .diploma .mini-grid svg { animation: stamp-in .4s cubic-bezier(.2, 1.4, .4, 1) both; }
-.ob { position: absolute; inset: 0; z-index: 40; background: var(--bg); display: flex; flex-direction: column; padding: calc(var(--top) + 24px) 26px calc(24px + var(--safe-bot)); animation: fade-in .3s; }
-.ob .hero-logo { height: 46px; align-self: flex-start; animation: ob-up .5s var(--ease-out) both; }
-.ob-art { position: relative; height: 210px; margin: 22px 0 8px; }
-.ob-art svg { position: absolute; width: 112px; animation: ob-stamp .55s cubic-bezier(.2, 1.4, .4, 1) both; filter: drop-shadow(0 6px 12px rgba(0,0,0,.12)); }
+.ob { position: absolute; inset: 0; z-index: 40; background: var(--bg); display: flex; flex-direction: column; animation: fade-in .3s var(--ease-out); }
+.ob.out { opacity: 0; transition: opacity .3s; pointer-events: none; }
+.ob-skip { position: absolute; z-index: 2; right: 14px; top: calc(var(--top) + 8px); padding: 10px 12px; min-height: 44px; color: var(--muted); font-size: 15px; font-weight: 600; }
+.ob-track { flex: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.ob-track::-webkit-scrollbar { display: none; }
+.ob-slide { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; display: flex; flex-direction: column; align-items: center; text-align: center; padding: calc(var(--top) + 56px) 28px 0; min-height: 0; }
+.ob-ill { flex: 1; width: 100%; display: grid; place-items: center; min-height: 0; position: relative; }
+.ob-ill > * { grid-area: 1 / 1; }
+.ob-blob { width: 270px; height: 270px; border-radius: 50%; background: radial-gradient(circle, rgba(var(--acc-a),.12), rgba(var(--acc-a),0) 68%); }
+.ob-slide.on .ob-blob { animation: ob-blob 4s ease-in-out infinite alternate; }
+@keyframes ob-blob { from { transform: scale(.92); } to { transform: scale(1.08); } }
+.ob-logo { height: 40px; margin-top: 10px; }
+.ob-slide h1 { font-size: 27px; line-height: 1.12; font-weight: 800; letter-spacing: -.02em; margin-top: 16px; text-wrap: balance; }
+.ob-slide p { font-size: 16px; line-height: 1.45; color: var(--muted); margin-top: 10px; max-width: 320px; min-height: 70px; text-wrap: balance; }
+.ob-slide h1, .ob-slide p, .ob-logo { opacity: 0; transform: translateY(10px); }
+.ob-slide.on h1 { animation: ob-up .5s var(--ease-out) .15s both; }
+.ob-slide.on p { animation: ob-up .5s var(--ease-out) .25s both; }
+.ob-slide.on .ob-logo { animation: ob-up .5s var(--ease-out) .05s both; }
+@keyframes ob-up { to { opacity: 1; transform: none; } }
+.ob-foot { flex: none; padding: 22px 28px calc(var(--safe-bot) + 22px); }
+.ob-dots { display: flex; gap: 7px; justify-content: center; margin-bottom: 20px; }
+.ob-dots i { width: 7px; height: 7px; border-radius: 4px; background: var(--line); transition: width .25s var(--ease-out), background-color .25s; }
+.ob-dots i.on { width: 22px; background: var(--acc); }
+.ob-foot .cta { margin-top: 0; }
+/* paso 1: las 15 ciudades aparecen sobre la silueta */
+.ob-spain { width: min(290px, 76vw); overflow: visible; }
+.ob-spain circle { fill: var(--acc); stroke: var(--bg); stroke-width: 3; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.ob-slide.on .ob-spain circle { animation: ob-pop .45s cubic-bezier(.3,1.6,.5,1) calc(var(--n) * 70ms + .15s) both; }
+.ob-pen { fill: var(--bg-2); stroke: var(--handle); stroke-width: 1.5; stroke-linejoin: round; }
+.ob-inset { fill: none; stroke: var(--handle); stroke-width: 1.5; stroke-dasharray: 4 4; }
+@keyframes ob-pop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: none; } }
+/* paso 2: tu punto entra en el área y cae el sello */
+.ob-gps { width: min(290px, 76vw); overflow: visible; }
+.ob-me { transform: translate(200px, 196px); }
+.ob-slide.on .ob-me { animation: ob-me 1s var(--ease-out) .2s both; }
+@keyframes ob-me { from { transform: translate(250px, 230px); opacity: 0; } 30% { opacity: 1; } to { transform: translate(176px, 158px); } }
+.ob-st { width: 128px; filter: drop-shadow(0 8px 14px rgba(0,0,0,.14)); opacity: 0; }
+.ob-st svg { width: 100%; display: block; }
+.ob-slide.on .ob-st.g { animation: ob-stamp .55s cubic-bezier(.2,1.4,.4,1) 1.05s both; }
 @keyframes ob-stamp { from { opacity: 0; transform: scale(1.7) rotate(14deg); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }
-@keyframes ob-up { from { opacity: 0; transform: translateY(10px); } }
-.ob h1 { font-size: 30px; line-height: 1.12; font-weight: 800; letter-spacing: -.025em; text-wrap: balance; animation: ob-up .5s var(--ease-out) .35s both; }
-.ob p.lead { margin-top: 10px; animation: ob-up .5s var(--ease-out) .45s both; }
-.ob .steps { margin-top: 6px; animation: ob-up .5s var(--ease-out) .55s both; }
-.ob .cta { margin-top: auto; animation: ob-up .5s var(--ease-out) .7s both; }
+/* paso 3: QR escaneado y sello */
+.ob-qr { width: 170px; }
+.ob-scan { opacity: 0; }
+.ob-slide.on .ob-scan { animation: ob-scan 1s ease-in-out .2s 2 alternate both; }
+@keyframes ob-scan { from { opacity: 1; transform: translateY(0); } to { opacity: 1; transform: translateY(116px); } }
+.ob-st.q { width: 104px; transform: translate(70px, 60px); }
+.ob-slide.on .ob-st.q { animation: ob-stamp-q .55s cubic-bezier(.2,1.4,.4,1) 2.1s both; }
+@keyframes ob-stamp-q { from { opacity: 0; transform: translate(70px, 60px) scale(1.7) rotate(14deg); } 60% { opacity: 1; } to { opacity: 1; transform: translate(70px, 60px); } }
+/* paso 4: pila de sellos + recompensa */
+.ob-pile { position: relative; width: 260px; height: 220px; }
+.ob-pile .ob-st { position: absolute; width: 112px; }
+.ob-pile .p1 { left: 6px; top: 10px; } .ob-pile .p2 { left: 140px; top: 0; } .ob-pile .p3 { left: 30px; top: 108px; } .ob-pile .p4 { left: 132px; top: 100px; width: 122px; }
+.ob-slide.on .ob-pile .ob-st { animation: ob-stamp .5s cubic-bezier(.2,1.4,.4,1) both; }
+.ob-slide.on .ob-pile .p1 { animation-delay: .15s; } .ob-slide.on .ob-pile .p2 { animation-delay: .35s; } .ob-slide.on .ob-pile .p3 { animation-delay: .55s; } .ob-slide.on .ob-pile .p4 { animation-delay: .85s; }
+@media (prefers-reduced-motion: reduce) { .ob-slide *, .ob-st { animation: none !important; opacity: 1 !important; } }
+.cta.big { height: 54px; margin: 14px 0 4px; font-size: 17px; }
+.cta.big svg, .cta svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.cta.done { margin: 14px 0 4px; height: 48px; background: rgba(var(--acc-a),.1); color: var(--acc); box-shadow: none; font-size: 15px; cursor: default; }
+.cta.loading { opacity: .7; } .cta.loading svg { animation: pulse 1s infinite; }
 .fx { position: absolute; z-index: 35; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; pointer-events: none; animation: stamp-out .4s var(--ease-out) 1.9s forwards; }
 .fx::before { content: ''; position: absolute; inset: 0; background: rgba(var(--bg-a),.72); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); animation: fade-in .2s var(--ease-out) both; }
 .fx svg { position: relative; width: 210px; animation: stamp-hit .42s cubic-bezier(.2, 1.4, .4, 1) both; filter: drop-shadow(0 10px 24px rgba(0,0,0,.2)); }
