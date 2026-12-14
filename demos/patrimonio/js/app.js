@@ -133,7 +133,7 @@ const wikiCache = {};
 async function wiki(title, lang) {
   const k = title + lang; if (wikiCache[k]) return wikiCache[k];
   const api = (l, q) => fetch(`https://${l}.wikipedia.org/w/api.php?format=json&origin=*&action=query&redirects=1&${q}`).then(r => r.json());
-  const props = 'prop=pageimages|extracts|langlinks&piprop=thumbnail&pithumbsize=900&exintro=1&explaintext=1&exsentences=3&lllimit=5';
+  const props = `prop=pageimages|extracts|langlinks&piprop=thumbnail&pithumbsize=900&exintro=1&explaintext=1&exsentences=3&lllang=${lang === 'es' ? 'en' : lang}`;
   let d = await api('es', `${props}&titles=${encodeURIComponent(title)}`);
   let p = Object.values(d.query?.pages || {})[0];
   if (!p || p.missing !== undefined) { d = await api('es', `${props}&generator=search&gsrlimit=1&gsrsearch=${encodeURIComponent(title)}`); p = Object.values(d.query?.pages || {})[0]; }
@@ -171,7 +171,8 @@ function openCity(id) {
     $('#desc').innerHTML = `${esc(w.text || '')} <a href="${w.url}" target="_blank" rel="noopener">${t('more')} ↗</a>`;
   }).catch(() => { if (openId === id) $('#desc').textContent = ''; });
 }
-function closeSheet() { openId = null; $('#sheet').classList.remove('on'); $('#sheet-bg').classList.remove('on'); }
+const SPAIN = [[-9.6, 36.0], [3.6, 43.9]];
+function closeSheet() { if (openId) map?.fitBounds(SPAIN, { padding: 16, duration: 800 }); openId = null; $('#sheet').classList.remove('on'); $('#sheet-bg').classList.remove('on'); }
 
 function showDiploma() {
   $('#sheet').innerHTML = `<div class="diploma"><img src="img/logo.png" alt=""><h2>${t('dipTitle')}</h2><p>${t('dipTxt')}</p>
