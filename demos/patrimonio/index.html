@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F7F6F3">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F0F12" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex">
 <title>Pasaporte Patrimonio · Demo</title>
 <meta name="description" content="Demo de pasaporte digital para las 15 Ciudades Patrimonio de la Humanidad de España.">
@@ -13,26 +14,21 @@
 </head>
 <body>
 <div id="app">
-<header class="top">
-  <img class="logo" src="img/logo.png" alt="Ciudades Patrimonio de la Humanidad de España">
-  <div class="langs" id="langs"></div>
-</header>
-<div class="ribbon" id="ribbon"></div>
-<main>
-  <section id="v-map" class="view on">
-    <div id="map"></div>
-    <div class="list-head"><div class="progress"><span id="prog-txt"></span><i><b id="prog-bar"></b></i></div>
-      <button class="btn primary" id="locate"></button></div>
-    <ul class="cities" id="cities"></ul>
-  </section>
-  <section id="v-pass" class="view"></section>
-  <section id="v-badges" class="view"></section>
-  <section id="v-data" class="view"></section>
-</main>
-<nav class="tabs" id="tabs"></nav>
-<div class="sheet-bg" id="sheet-bg"></div>
-<article class="sheet" id="sheet" aria-modal="true" role="dialog"></article>
-<div class="toast" id="toast"></div>
+  <div id="map"></div>
+  <header class="topbar">
+    <div class="brand"><img class="logo" src="img/logo.png" alt="Ciudades Patrimonio de la Humanidad de España"><span class="demo-pill" id="demo-pill"></span></div>
+    <div class="tb-r">
+      <button class="lang-btn" id="lang-btn" aria-label="Idioma"></button>
+      <div class="ring" id="ring"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="15.9"/><circle class="ring-fg" cx="18" cy="18" r="15.9" pathLength="100"/></svg><span></span></div>
+    </div>
+  </header>
+  <button class="locate" id="locate" aria-label="GPS"><svg viewBox="0 0 24 24"><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+  <button class="chip float canarias" id="canarias">Canarias</button>
+  <section class="sheet" id="sheet" data-state="peek"><div class="handle" id="handle"></div><div id="sheet-body"></div></section>
+  <section class="page" id="page" hidden><div class="page-head"><h1 id="page-title"></h1><button class="gear-btn" id="gear" aria-label="Ajustes"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button></div><div id="page-body"></div></section>
+  <nav class="tabbar" id="tabbar"></nav>
+  <div class="toast" id="toast" role="status"></div>
+  <div id="layer"></div>
 </div>
 <script src="vendor/maplibre/maplibre-gl.js"></script>
 <script type="module" src="js/app.js"></script>

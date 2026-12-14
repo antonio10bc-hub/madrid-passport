@@ -1,5 +1,9 @@
 const S = {
   es: {
+    back: 'Ciudades', listTitle: 'Las 15 ciudades', countShort: '{n}/15 selladas', remaining: 'Te faltan {n}',
+    obTitle: 'Tu pasaporte de las 15 Ciudades Patrimonio', obLead: 'Recorre las ciudades españolas Patrimonio Mundial y colecciona sus sellos: en el móvil y en papel.',
+    obReward: 'Completa las 15 y consigue tu diploma de Viajero Patrimonio.', obGo: 'Empezar',
+    settings: 'Ajustes', langLbl: 'Idioma', demoLbl: 'Demo', fxSub: 'Sello {v}', officeSub: 'Sella también tu pasaporte físico', legend: ['Temporada media/alta', 'Temporada baja'],
     app: 'Pasaporte Patrimonio', demo: 'Propuesta de demostración · no oficial',
     tabMap: 'Mapa', tabPass: 'Pasaporte', tabBadges: 'Logros', tabData: 'Datos',
     progress: '{n} de 15 ciudades selladas', locate: 'Sellar con mi ubicación', locating: 'Buscando tu ubicación…',
@@ -40,6 +44,10 @@ const S = {
     more: 'Más en Wikipedia',
   },
   en: {
+    back: 'Cities', listTitle: 'The 15 cities', countShort: '{n}/15 stamped', remaining: '{n} to go',
+    obTitle: 'Your passport to the 15 Heritage Cities', obLead: 'Travel through Spain’s World Heritage cities and collect their stamps: on your phone and on paper.',
+    obReward: 'Complete all 15 to earn your Heritage Traveller diploma.', obGo: 'Start',
+    settings: 'Settings', langLbl: 'Language', demoLbl: 'Demo', fxSub: 'Stamp {v}', officeSub: 'Stamp your paper passport too', legend: ['Mid/high season', 'Low season'],
     app: 'Heritage Passport', demo: 'Demo proposal · unofficial',
     tabMap: 'Map', tabPass: 'Passport', tabBadges: 'Badges', tabData: 'Data',
     progress: '{n} of 15 cities stamped', locate: 'Stamp with my location', locating: 'Finding your location…',
@@ -80,6 +88,10 @@ const S = {
     more: 'More on Wikipedia',
   },
   fr: {
+    back: 'Villes', listTitle: 'Les 15 villes', countShort: '{n}/15 tamponnées', remaining: 'Plus que {n}',
+    obTitle: 'Votre passeport des 15 Villes du Patrimoine', obLead: 'Parcourez les villes espagnoles du Patrimoine mondial et collectionnez leurs tampons : sur mobile et sur papier.',
+    obReward: 'Complétez les 15 pour obtenir votre diplôme de Voyageur du Patrimoine.', obGo: 'Commencer',
+    settings: 'Réglages', langLbl: 'Langue', demoLbl: 'Démo', fxSub: 'Tampon {v}', officeSub: 'Tamponnez aussi le passeport papier', legend: ['Moyenne/haute saison', 'Basse saison'],
     app: 'Passeport Patrimoine', demo: 'Proposition de démonstration · non officielle',
     tabMap: 'Carte', tabPass: 'Passeport', tabBadges: 'Succès', tabData: 'Données',
     progress: '{n} villes tamponnées sur 15', locate: 'Tamponner avec ma position', locating: 'Recherche de votre position…',
